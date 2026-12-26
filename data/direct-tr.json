@@ -1566,5 +1566,50 @@
         "artidijital_kozatv"
       ]
     ]
+  },
+  {
+    "id": "asp:direct-rt-international",
+    "name": "RT International",
+    "sources": [
+      {
+        "url": "https://rt-glb.rttv.com/live/rtnews/playlist.m3u8",
+        "provider": "Yayıncı",
+        "height": 1080
+      },
+      {
+        "url": "https://rt-rtd.rttv.com/live/rtnews/playlist.m3u8",
+        "provider": "Yayıncı 2",
+        "height": 1080
+      }
+    ]
+  },
+  {
+    "id": "asp:direct-gzt-tv",
+    "name": "GZT TV",
+    "sources": [
+      {
+        "url": "https://gzttv-live.lg.mncdn.com/gzttv-live/gzttv/playlist.m3u8",
+        "provider": "Yayıncı",
+        "height": 1080
+      }
+    ],
+    "page": "https://www.gzt.com/canli-yayin",
+    "rules": [
+      [
+        "gzttv-live.lg.mncdn.com",
+        "gzttv"
+      ]
+    ]
+  },
+  {
+    "id": "asp:direct-cgtn-documentary",
+    "name": "CGTN Documentary",
+    "sources": [
+      {
+        "url": "https://english-livebkali.cgtn.com/live/doccgtn.m3u8",
+        "provider": "Yayıncı",
+        "height": 1080
+      }
+    ]
   }
 ]
