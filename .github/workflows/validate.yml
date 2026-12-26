@@ -17,3 +17,5 @@ jobs:
       - run: node --check scripts/build.mjs
       - run: node scripts/build.mjs
       - run: node --test tests/*.test.mjs
+
+      - run: node scripts/fetch-providers.mjs
