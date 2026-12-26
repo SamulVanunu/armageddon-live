@@ -83,5 +83,162 @@
     ],
     "approved": false,
     "notes": "Research candidate; stream rights and playback not verified."
+  },
+  {
+    "id": "vavoo",
+    "name": "Vavoo",
+    "homepage": "https://vavoo.tv",
+    "category": "platform",
+    "approved": false,
+    "notes": "Integration and redistribution permissions pending verification."
+  },
+  {
+    "id": "pluto",
+    "name": "Pluto TV",
+    "homepage": "https://pluto.tv",
+    "category": "platform",
+    "approved": false,
+    "notes": "Integration and redistribution permissions pending verification."
+  },
+  {
+    "id": "plex",
+    "name": "Plex Live TV",
+    "homepage": "https://www.plex.tv",
+    "category": "platform",
+    "approved": false,
+    "notes": "Integration and redistribution permissions pending verification."
+  },
+  {
+    "id": "samsung",
+    "name": "Samsung TV Plus",
+    "homepage": "https://samsungtvplus.com",
+    "category": "platform",
+    "approved": false,
+    "notes": "Integration and redistribution permissions pending verification."
+  },
+  {
+    "id": "rakuten",
+    "name": "Rakuten TV",
+    "homepage": "https://rakuten.tv",
+    "category": "platform",
+    "approved": false,
+    "notes": "Integration and redistribution permissions pending verification."
+  },
+  {
+    "id": "distro",
+    "name": "DistroTV",
+    "homepage": "https://www.distro.tv",
+    "category": "platform",
+    "approved": false,
+    "notes": "Integration and redistribution permissions pending verification."
+  },
+  {
+    "id": "xumo",
+    "name": "Xumo Play",
+    "homepage": "https://play.xumo.com",
+    "category": "platform",
+    "approved": false,
+    "notes": "Integration and redistribution permissions pending verification."
+  },
+  {
+    "id": "tivibu",
+    "name": "Tivibu",
+    "homepage": "https://www.tivibu.com.tr",
+    "category": "platform",
+    "approved": false,
+    "notes": "Integration and redistribution permissions pending verification."
+  },
+  {
+    "id": "tvplus",
+    "name": "TV+",
+    "homepage": "https://tvplus.com.tr",
+    "category": "platform",
+    "approved": false,
+    "notes": "Integration and redistribution permissions pending verification."
+  },
+  {
+    "id": "tabii",
+    "name": "tabii",
+    "homepage": "https://www.tabii.com",
+    "category": "platform",
+    "approved": false,
+    "notes": "Integration and redistribution permissions pending verification."
+  },
+  {
+    "id": "froststream",
+    "name": "FrostStream",
+    "category": "community-addon",
+    "approved": false,
+    "notes": "Unverified discovery lead; canonical endpoint and upstream pending."
+  },
+  {
+    "id": "frostview",
+    "name": "FrostView",
+    "category": "community-addon",
+    "approved": false,
+    "notes": "Unverified discovery lead; canonical endpoint and upstream pending."
+  },
+  {
+    "id": "fenix-tv",
+    "name": "Fenix TV",
+    "category": "community-addon",
+    "approved": false,
+    "notes": "Unverified discovery lead; canonical endpoint and upstream pending."
+  },
+  {
+    "id": "ntc-tv",
+    "name": "NTC TV",
+    "category": "community-addon",
+    "approved": false,
+    "notes": "Unverified discovery lead; canonical endpoint and upstream pending."
+  },
+  {
+    "id": "usa-tv",
+    "name": "USA TV",
+    "category": "community-addon",
+    "approved": false,
+    "notes": "Unverified discovery lead; canonical endpoint and upstream pending."
+  },
+  {
+    "id": "argentina-tv",
+    "name": "Argentina TV",
+    "category": "community-addon",
+    "approved": false,
+    "notes": "Unverified discovery lead; canonical endpoint and upstream pending."
+  },
+  {
+    "id": "debridio-tv",
+    "name": "Debridio TV",
+    "category": "community-addon",
+    "approved": false,
+    "notes": "Unverified discovery lead; canonical endpoint and upstream pending."
+  },
+  {
+    "id": "onair",
+    "name": "Onair",
+    "category": "community-addon",
+    "approved": false,
+    "notes": "Unverified discovery lead; canonical endpoint and upstream pending."
+  },
+  {
+    "id": "penguplay",
+    "name": "PenguPlay",
+    "category": "community-addon",
+    "approved": false,
+    "notes": "Unverified discovery lead; canonical endpoint and upstream pending."
+  },
+  {
+    "id": "streamvix",
+    "name": "StreamViX",
+    "category": "community-addon",
+    "approved": false,
+    "notes": "Unverified discovery lead; canonical endpoint and upstream pending."
+  },
+  {
+    "id": "flix-streams",
+    "name": "Flix-Streams",
+    "category": "community-addon",
+    "approved": false,
+    "notes": "Unverified discovery lead; canonical endpoint and upstream pending."
   }
 ]
