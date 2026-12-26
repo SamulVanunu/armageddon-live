@@ -9,7 +9,8 @@
         "height": 360
       }
     ],
-    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/TRT_1_logo_%282021-%29.svg/960px-TRT_1_logo_%282021-%29.svg.png"
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/TRT_1_logo_%282021-%29.svg/960px-TRT_1_logo_%282021-%29.svg.png",
+    "backup": "vavoo_TRT%201|group:tr"
   },
   {
     "id": "asp:direct-trt2",
@@ -21,7 +22,8 @@
         "height": 720
       }
     ],
-    "poster": "https://i.imgur.com/iOCQdyD.png"
+    "poster": "https://i.imgur.com/iOCQdyD.png",
+    "backup": "vavoo_TRT%202|group:tr"
   },
   {
     "id": "asp:direct-trtarabi",
@@ -45,7 +47,8 @@
         "height": 720
       }
     ],
-    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/TRT_Avaz_logo.svg/960px-TRT_Avaz_logo.svg.png"
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/TRT_Avaz_logo.svg/960px-TRT_Avaz_logo.svg.png",
+    "backup": "vavoo_TRT%20AVAZ|group:tr"
   },
   {
     "id": "asp:direct-trtbelgesel",
@@ -57,7 +60,8 @@
         "height": 360
       }
     ],
-    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/TRT_Belgesel_logo_%282019-%29.svg/960px-TRT_Belgesel_logo_%282019-%29.svg.png"
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/TRT_Belgesel_logo_%282019-%29.svg/960px-TRT_Belgesel_logo_%282019-%29.svg.png",
+    "backup": "vavoo_TRT%20BELGESEL|group:tr"
   },
   {
     "id": "asp:direct-trtdiyanetcocuk",
@@ -69,7 +73,8 @@
         "height": 720
       }
     ],
-    "poster": "https://i.imgur.com/8PmXz9t.png"
+    "poster": "https://i.imgur.com/8PmXz9t.png",
+    "backup": "vavoo_TRT%20DIYANET%20COCUK|group:tr"
   },
   {
     "id": "asp:direct-trteba",
@@ -81,7 +86,8 @@
         "height": 720
       }
     ],
-    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/TRT_EBA_TV_logo.svg/960px-TRT_EBA_TV_logo.svg.png"
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/TRT_EBA_TV_logo.svg/960px-TRT_EBA_TV_logo.svg.png",
+    "backup": "vavoo_TRT%20EBA|group:tr"
   },
   {
     "id": "asp:direct-trtgenc",
@@ -100,12 +106,20 @@
     "name": "TRT Haber",
     "sources": [
       {
-        "provider": "IPTV-org",
         "url": "https://tv-trthaber.medya.trt.com.tr/master.m3u8",
+        "provider": "Yayıncı",
         "height": 720
       }
     ],
-    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/TRT_Haber_Eyl%C3%BCl_2020_Logo.svg/960px-TRT_Haber_Eyl%C3%BCl_2020_Logo.svg.png"
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/TRT_Haber_Eyl%C3%BCl_2020_Logo.svg/960px-TRT_Haber_Eyl%C3%BCl_2020_Logo.svg.png",
+    "page": "https://www.trthaber.com/canli-yayin-izle.html",
+    "rules": [
+      [
+        "tv-trthaber.medya.trt.com.tr",
+        "trthaber"
+      ]
+    ],
+    "backup": "vavoo_TRT%20HABER|group:tr"
   },
   {
     "id": "asp:direct-trtkurdi",
@@ -129,7 +143,8 @@
         "height": 720
       }
     ],
-    "poster": "https://i.imgur.com/JgUzRH8.png"
+    "poster": "https://i.imgur.com/JgUzRH8.png",
+    "backup": "vavoo_TRT%20MUZIK|group:tr"
   },
   {
     "id": "asp:direct-trtspor",
@@ -141,7 +156,8 @@
         "height": 720
       }
     ],
-    "poster": "https://i.imgur.com/6tv0zxh.png"
+    "poster": "https://i.imgur.com/6tv0zxh.png",
+    "backup": "vavoo_TRT%20SPOR|group:tr"
   },
   {
     "id": "asp:direct-trtspor2",
@@ -165,7 +181,8 @@
         "height": 360
       }
     ],
-    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/TRT_T%C3%BCrk_logo.svg/960px-TRT_T%C3%BCrk_logo.svg.png"
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/TRT_T%C3%BCrk_logo.svg/960px-TRT_T%C3%BCrk_logo.svg.png",
+    "backup": "vavoo_TRT%20TURK|group:tr"
   },
   {
     "id": "asp:direct-trtworld",
@@ -177,7 +194,8 @@
         "height": 1080
       }
     ],
-    "poster": "https://i.imgur.com/JEA2xpv.png"
+    "poster": "https://i.imgur.com/JEA2xpv.png",
+    "backup": "vavoo_TRT%20WORLD|group:tr"
   },
   {
     "id": "asp:direct-trtcocuk",
@@ -189,31 +207,48 @@
         "height": 720
       }
     ],
-    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/TRT_%C3%87ocuk_logo_%282021%29.svg/960px-TRT_%C3%87ocuk_logo_%282021%29.svg.png"
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/TRT_%C3%87ocuk_logo_%282021%29.svg/960px-TRT_%C3%87ocuk_logo_%282021%29.svg.png",
+    "backup": "vavoo_TRT%20COCUK|group:tr"
   },
   {
     "id": "asp:direct-24tv",
     "name": "24 TV",
     "sources": [
       {
-        "provider": "IPTV-org",
         "url": "https://kanal24-live.lg.mncdn.com/kanal24_turkmedya/live.m3u8",
+        "provider": "Yayıncı",
         "height": 1080
       }
     ],
-    "poster": "https://i.imgur.com/8FO41es.png"
+    "poster": "https://i.imgur.com/8FO41es.png",
+    "page": "https://www.yirmidort.tv/canli-yayin",
+    "rules": [
+      [
+        "kanal24-live.lg.mncdn.com",
+        "kanal24"
+      ]
+    ],
+    "backup": "vavoo_24%20TV|group:tr"
   },
   {
     "id": "asp:direct-360",
     "name": "360",
     "sources": [
       {
-        "provider": "IPTV-org",
         "url": "https://360tv-live.lg.mncdn.com/tv360_turkmedya/live.m3u8",
+        "provider": "Yayıncı",
         "height": 1080
       }
     ],
-    "poster": "https://i.imgur.com/agn47sQ.png"
+    "poster": "https://i.imgur.com/agn47sQ.png",
+    "page": "https://www.tv360.com.tr/canli-yayin",
+    "rules": [
+      [
+        "360tv-live.lg.mncdn.com",
+        "360"
+      ]
+    ],
+    "backup": "vavoo_360|group:tr"
   },
   {
     "id": "asp:direct-4utv",
@@ -237,7 +272,8 @@
         "height": 1080
       }
     ],
-    "poster": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Ahaber_Logo.png"
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Ahaber_Logo.png",
+    "backup": "vavoo_A%20HABER|group:tr"
   },
   {
     "id": "asp:direct-apara",
@@ -249,7 +285,8 @@
         "height": 1080
       }
     ],
-    "poster": "https://i.imgur.com/GjHnq0c.png"
+    "poster": "https://i.imgur.com/GjHnq0c.png",
+    "backup": "vavoo_A%20PARA|group:tr"
   },
   {
     "id": "asp:direct-a2tv",
@@ -297,7 +334,8 @@
         "height": 720
       }
     ],
-    "poster": "https://i.imgur.com/XaJ7fp6.png"
+    "poster": "https://i.imgur.com/XaJ7fp6.png",
+    "backup": "vavoo_ALTAS%20TV|group:tr"
   },
   {
     "id": "asp:direct-anadolunettv",
@@ -333,7 +371,8 @@
         "height": 1080
       }
     ],
-    "poster": "https://i.imgur.com/uykIdML.png"
+    "poster": "https://i.imgur.com/uykIdML.png",
+    "backup": "vavoo_BEYAZ%20TV|group:tr"
   },
   {
     "id": "asp:direct-bikanal",
@@ -369,7 +408,8 @@
         "height": 720
       }
     ],
-    "poster": "https://i.imgur.com/CLzP4vL.png"
+    "poster": "https://i.imgur.com/CLzP4vL.png",
+    "backup": "vavoo_CIFTCI%20TV|group:tr"
   },
   {
     "id": "asp:direct-cine1",
@@ -393,7 +433,8 @@
         "height": 720
       }
     ],
-    "poster": "https://i.imgur.com/VZhag2x.png"
+    "poster": "https://i.imgur.com/VZhag2x.png",
+    "backup": "vavoo_DHA|group:tr"
   },
   {
     "id": "asp:direct-denizpostasitv",
@@ -405,7 +446,8 @@
         "height": 720
       }
     ],
-    "poster": "https://i.imgur.com/Mm8hdfx.png"
+    "poster": "https://i.imgur.com/Mm8hdfx.png",
+    "backup": "vavoo_DENIZ%20POSTASI%20TV|group:tr"
   },
   {
     "id": "asp:direct-diyanettv",
@@ -417,7 +459,8 @@
         "height": 1080
       }
     ],
-    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/43/Diyanet_TV_logo.svg/960px-Diyanet_TV_logo.svg.png"
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/43/Diyanet_TV_logo.svg/960px-Diyanet_TV_logo.svg.png",
+    "backup": "vavoo_DIYANET%20TV|group:tr"
   },
   {
     "id": "asp:direct-diyartv",
@@ -429,7 +472,8 @@
         "height": 720
       }
     ],
-    "poster": "https://i.imgur.com/qWkHjRA.png"
+    "poster": "https://i.imgur.com/qWkHjRA.png",
+    "backup": "vavoo_DIYAR%20TV|group:tr"
   },
   {
     "id": "asp:direct-dosttv",
@@ -441,7 +485,8 @@
         "height": 576
       }
     ],
-    "poster": "https://dosttv.com/wp-content/uploads/2022/02/dost_logo.png"
+    "poster": "https://dosttv.com/wp-content/uploads/2022/02/dost_logo.png",
+    "backup": "vavoo_DOST%20TV|group:tr"
   },
   {
     "id": "asp:direct-dreamturk",
@@ -453,7 +498,8 @@
         "height": 240
       }
     ],
-    "poster": "https://i.imgur.com/vJ8VaZi.png"
+    "poster": "https://i.imgur.com/vJ8VaZi.png",
+    "backup": "vavoo_DREAM%20TURK|group:tr"
   },
   {
     "id": "asp:direct-edessatv",
@@ -465,7 +511,8 @@
         "height": 1080
       }
     ],
-    "poster": "https://i.imgur.com/rhU6j9I.png"
+    "poster": "https://i.imgur.com/rhU6j9I.png",
+    "backup": "vavoo_EDESSA%20TV|group:tr"
   },
   {
     "id": "asp:direct-ekoturk",
@@ -477,7 +524,8 @@
         "height": 720
       }
     ],
-    "poster": "https://www.dsmart.com.tr/epg/images/0x60/5ffc18c6cfef0b15933a8b65"
+    "poster": "https://www.dsmart.com.tr/epg/images/0x60/5ffc18c6cfef0b15933a8b65",
+    "backup": "vavoo_EKOTURK|group:tr"
   },
   {
     "id": "asp:direct-elsharqtv",
@@ -501,7 +549,8 @@
         "height": 240
       }
     ],
-    "poster": "https://i.imgur.com/x9kHsXo.png"
+    "poster": "https://i.imgur.com/x9kHsXo.png",
+    "backup": "vavoo_EURO%20D|group:tr"
   },
   {
     "id": "asp:direct-finansturktv",
@@ -530,7 +579,8 @@
         "height": 1080
       }
     ],
-    "poster": "https://i.ibb.co/4ntLXmKw/N5-EVE5b0-SFu6-Uwcg-AJVxxw.webp "
+    "poster": "https://i.ibb.co/4ntLXmKw/N5-EVE5b0-SFu6-Uwcg-AJVxxw.webp ",
+    "backup": "vavoo_FLASH%20HABER%20TV|group:tr"
   },
   {
     "id": "asp:direct-fortunatv",
@@ -554,7 +604,8 @@
         "height": 720
       }
     ],
-    "poster": "https://i.imgur.com/fu6XeGS.png"
+    "poster": "https://i.imgur.com/fu6XeGS.png",
+    "backup": "vavoo_HABER%20GLOBAL|group:tr"
   },
   {
     "id": "asp:direct-haberturktv",
@@ -578,7 +629,8 @@
         "height": 1080
       }
     ],
-    "poster": "https://i.imgur.com/xM0HA30.png"
+    "poster": "https://i.imgur.com/xM0HA30.png",
+    "backup": "vavoo_HALK%20TV|group:tr"
   },
   {
     "id": "asp:direct-ilketv",
@@ -590,19 +642,28 @@
         "height": 1080
       }
     ],
-    "poster": "https://ilketv.com.tr/wp-content/uploads/2024/06/logo.png"
+    "poster": "https://ilketv.com.tr/wp-content/uploads/2024/06/logo.png",
+    "backup": "vavoo_ILKE%20TV|group:tr"
   },
   {
     "id": "asp:direct-kanal15",
     "name": "Kanal 15",
     "sources": [
       {
-        "provider": "IPTV-org",
         "url": "https://live.artidijitalmedya.com/artidijital_kanal15/kanal15/playlist.m3u8",
+        "provider": "Artı Dijital Medya",
         "height": 720
       }
     ],
-    "poster": "https://i.imgur.com/wb1Cdc9.png"
+    "poster": "https://i.imgur.com/wb1Cdc9.png",
+    "page": "https://www.artidijitalmedya.com/embed/tv/kanalv/",
+    "rules": [
+      [
+        "live.artidijitalmedya.com",
+        "artidijital_kanal15"
+      ]
+    ],
+    "backup": "vavoo_KANAL%2015|group:tr"
   },
   {
     "id": "asp:direct-kanal23",
@@ -614,7 +675,8 @@
         "height": 480
       }
     ],
-    "poster": "https://i.imgur.com/3br8RCq.png"
+    "poster": "https://i.imgur.com/3br8RCq.png",
+    "backup": "vavoo_KANAL%2023|group:tr"
   },
   {
     "id": "asp:direct-kanal7",
@@ -626,7 +688,8 @@
         "height": 1080
       }
     ],
-    "poster": "https://i.imgur.com/0gq9xOm.png"
+    "poster": "https://i.imgur.com/0gq9xOm.png",
+    "backup": "vavoo_KANAL%207|group:tr"
   },
   {
     "id": "asp:direct-kanal7avrupa",
@@ -643,7 +706,8 @@
         "height": 1080
       }
     ],
-    "poster": "https://i.imgur.com/wlfyj5l.png"
+    "poster": "https://i.imgur.com/wlfyj5l.png",
+    "backup": "vavoo_KANAL%207%20AVRUPA|group:tr"
   },
   {
     "id": "asp:direct-kanalfirat",
@@ -655,7 +719,8 @@
         "height": 720
       }
     ],
-    "poster": "https://i.imgur.com/3o8Rokp.png"
+    "poster": "https://i.imgur.com/3o8Rokp.png",
+    "backup": "vavoo_KANAL%20FIRAT|group:tr"
   },
   {
     "id": "asp:direct-kaytv",
@@ -667,7 +732,8 @@
         "height": 720
       }
     ],
-    "poster": "https://i.imgur.com/MymuDJ1.png"
+    "poster": "https://i.imgur.com/MymuDJ1.png",
+    "backup": "vavoo_KAY%20TV|group:tr"
   },
   {
     "id": "asp:direct-kayitv",
@@ -691,7 +757,8 @@
         "height": 1080
       }
     ],
-    "poster": "https://i.imgur.com/LeTP4zq.png"
+    "poster": "https://i.imgur.com/LeTP4zq.png",
+    "backup": "vavoo_KOCAELI%20TV|group:tr"
   },
   {
     "id": "asp:direct-lalegultv",
@@ -715,7 +782,8 @@
         "height": 720
       }
     ],
-    "poster": "https://i.imgur.com/6GNp7f8.png"
+    "poster": "https://i.imgur.com/6GNp7f8.png",
+    "backup": "vavoo_LINE%20TV|group:tr"
   },
   {
     "id": "asp:direct-luystv",
@@ -727,31 +795,48 @@
         "height": 1080
       }
     ],
-    "poster": "https://i.imgur.com/9EruWIQ.png"
+    "poster": "https://i.imgur.com/9EruWIQ.png",
+    "backup": "vavoo_LUYS%20TV|group:tr"
   },
   {
     "id": "asp:direct-mavikaradeniztv",
     "name": "MaviKaradeniz TV",
     "sources": [
       {
-        "provider": "IPTV-org",
         "url": "https://live.artidijitalmedya.com/artidijital_mavikaradeniz/mavikaradeniz/playlist.m3u8",
+        "provider": "Artı Dijital Medya",
         "height": 720
       }
     ],
-    "poster": "https://i.imgur.com/wyWappU.png"
+    "poster": "https://i.imgur.com/wyWappU.png",
+    "page": "https://www.artidijitalmedya.com/embed/tv/kanalv/",
+    "rules": [
+      [
+        "live.artidijitalmedya.com",
+        "artidijital_mavikaradeniz"
+      ]
+    ],
+    "backup": "vavoo_MAVI%20KARADENIZ%20TV|group:tr"
   },
   {
     "id": "asp:direct-mercantv",
     "name": "Mercan TV",
     "sources": [
       {
-        "provider": "IPTV-org",
         "url": "https://live.artidijitalmedya.com/artidijital_mercantv/mercantv/playlist.m3u8",
+        "provider": "Artı Dijital Medya",
         "height": 576
       }
     ],
-    "poster": "https://i.imgur.com/3CWV8bS.png"
+    "poster": "https://i.imgur.com/3CWV8bS.png",
+    "page": "https://www.artidijitalmedya.com/embed/tv/kanalv/",
+    "rules": [
+      [
+        "live.artidijitalmedya.com",
+        "artidijital_mercantv"
+      ]
+    ],
+    "backup": "vavoo_MERCAN%20TV|group:tr"
   },
   {
     "id": "asp:direct-minikacocuk",
@@ -763,7 +848,8 @@
         "height": 720
       }
     ],
-    "poster": "https://i.imgur.com/VCywMTv.png"
+    "poster": "https://i.imgur.com/VCywMTv.png",
+    "backup": "vavoo_MINIKA%20COCUK|group:tr"
   },
   {
     "id": "asp:direct-minikago",
@@ -775,7 +861,8 @@
         "height": 720
       }
     ],
-    "poster": "https://i.imgur.com/qIoipDq.png"
+    "poster": "https://i.imgur.com/qIoipDq.png",
+    "backup": "vavoo_MINIKA%20GO|group:tr"
   },
   {
     "id": "asp:direct-mojtv",
@@ -799,7 +886,8 @@
         "height": 720
       }
     ],
-    "poster": "https://i.imgur.com/slwbux7.png"
+    "poster": "https://i.imgur.com/slwbux7.png",
+    "backup": "vavoo_NUMBER%201%20ASK|group:tr"
   },
   {
     "id": "asp:direct-number1damar",
@@ -811,7 +899,8 @@
         "height": 720
       }
     ],
-    "poster": "https://i.imgur.com/rYtbAGZ.png"
+    "poster": "https://i.imgur.com/rYtbAGZ.png",
+    "backup": "vavoo_NUMBER%201%20DAMAR|group:tr"
   },
   {
     "id": "asp:direct-number1dance",
@@ -823,7 +912,8 @@
         "height": 720
       }
     ],
-    "poster": "https://i.imgur.com/ZM4PSyq.png"
+    "poster": "https://i.imgur.com/ZM4PSyq.png",
+    "backup": "vavoo_NUMBER%201%20DANCE|group:tr"
   },
   {
     "id": "asp:direct-number1tv",
@@ -842,12 +932,19 @@
     "name": "On4 TV",
     "sources": [
       {
-        "provider": "IPTV-org",
         "url": "https://live.artidijitalmedya.com/artidijital_on4tv/on4tv/playlist.m3u8",
+        "provider": "Artı Dijital Medya",
         "height": 720
       }
     ],
-    "poster": "https://i.imgur.com/qGRa1KI.png"
+    "poster": "https://i.imgur.com/qGRa1KI.png",
+    "page": "https://www.artidijitalmedya.com/embed/tv/kanalv/",
+    "rules": [
+      [
+        "live.artidijitalmedya.com",
+        "artidijital_on4tv"
+      ]
+    ]
   },
   {
     "id": "asp:direct-persianaturkiye",
@@ -870,7 +967,8 @@
         "height": 1080
       }
     ],
-    "poster": "https://i.imgur.com/QpPteBO.png"
+    "poster": "https://i.imgur.com/QpPteBO.png",
+    "backup": "vavoo_POWER%20DANCE|group:tr"
   },
   {
     "id": "asp:direct-powerturkakustik",
@@ -882,7 +980,8 @@
         "height": 1080
       }
     ],
-    "poster": "https://i.imgur.com/driabBO.png"
+    "poster": "https://i.imgur.com/driabBO.png",
+    "backup": "vavoo_POWERTURK%20AKUSTIK|group:tr"
   },
   {
     "id": "asp:direct-powerturktv",
@@ -894,7 +993,8 @@
         "height": 1080
       }
     ],
-    "poster": "https://i.ibb.co/4ntLXmKw/N5-EVE5b0-SFu6-Uwcg-AJVxxw.webp"
+    "poster": "https://i.ibb.co/4ntLXmKw/N5-EVE5b0-SFu6-Uwcg-AJVxxw.webp",
+    "backup": "vavoo_POWER%20TURK%20TV|group:tr"
   },
   {
     "id": "asp:direct-radyogunes",
@@ -930,7 +1030,8 @@
         "height": 1080
       }
     ],
-    "poster": "https://i.imgur.com/1l7SCCu.png"
+    "poster": "https://i.imgur.com/1l7SCCu.png",
+    "backup": "vavoo_SHOW%20TV|group:tr"
   },
   {
     "id": "asp:direct-showturk",
@@ -942,7 +1043,8 @@
         "height": 1080
       }
     ],
-    "poster": "https://i.imgur.com/fdZpGDj.png"
+    "poster": "https://i.imgur.com/fdZpGDj.png",
+    "backup": "vavoo_SHOW%20TURK|group:tr"
   },
   {
     "id": "asp:direct-spacetoonturkey",
@@ -966,7 +1068,8 @@
         "height": 720
       }
     ],
-    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/TBMM_TV_logo.svg/960px-TBMM_TV_logo.svg.png"
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/TBMM_TV_logo.svg/960px-TBMM_TV_logo.svg.png",
+    "backup": "vavoo_TBMM%20TV|group:tr"
   },
   {
     "id": "asp:direct-tgrthaber",
@@ -983,7 +1086,8 @@
         "height": 1080
       }
     ],
-    "poster": "https://i.ibb.co/4ntLXmKw/N5-EVE5b0-SFu6-Uwcg-AJVxxw.webp "
+    "poster": "https://i.ibb.co/4ntLXmKw/N5-EVE5b0-SFu6-Uwcg-AJVxxw.webp ",
+    "backup": "vavoo_TGRT%20HABER|group:tr"
   },
   {
     "id": "asp:direct-tv264",
@@ -995,19 +1099,28 @@
         "height": 1080
       }
     ],
-    "poster": "https://i.imgur.com/tudXdOZ.png"
+    "poster": "https://i.imgur.com/tudXdOZ.png",
+    "backup": "vavoo_TV%20264|group:tr"
   },
   {
     "id": "asp:direct-tv4",
     "name": "TV 4",
     "sources": [
       {
-        "provider": "IPTV-org",
         "url": "https://tv4-live.lg.mncdn.com/tv4_turkmedya/live.m3u8",
+        "provider": "Yayıncı",
         "height": 1080
       }
     ],
-    "poster": "https://i.imgur.com/UpsQsbd.png"
+    "poster": "https://i.imgur.com/UpsQsbd.png",
+    "page": "https://www.tv4.com.tr/canli-yayin",
+    "rules": [
+      [
+        "tv4-live.lg.mncdn.com",
+        "tv4"
+      ]
+    ],
+    "backup": "vavoo_TV%204|group:tr"
   },
   {
     "id": "asp:direct-tv41",
@@ -1019,7 +1132,8 @@
         "height": 720
       }
     ],
-    "poster": "https://i.imgur.com/6T472LM.png"
+    "poster": "https://i.imgur.com/6T472LM.png",
+    "backup": "vavoo_TV%2041|group:tr"
   },
   {
     "id": "asp:direct-tv42",
@@ -1031,7 +1145,8 @@
         "height": 480
       }
     ],
-    "poster": "https://www.tv42.com.tr/logo.png"
+    "poster": "https://www.tv42.com.tr/logo.png",
+    "backup": "vavoo_TV%2042|group:tr"
   },
   {
     "id": "asp:direct-tv52",
@@ -1043,7 +1158,8 @@
         "height": 720
       }
     ],
-    "poster": "https://i.imgur.com/k4R5CzO.png"
+    "poster": "https://i.imgur.com/k4R5CzO.png",
+    "backup": "vavoo_TV%2052|group:tr"
   },
   {
     "id": "asp:direct-tele1",
@@ -1060,19 +1176,28 @@
         "height": 1080
       }
     ],
-    "poster": "https://i.ibb.co/4ntLXmKw/N5-EVE5b0-SFu6-Uwcg-AJVxxw.webp "
+    "poster": "https://i.ibb.co/4ntLXmKw/N5-EVE5b0-SFu6-Uwcg-AJVxxw.webp ",
+    "backup": "vavoo_TELE%201|group:tr"
   },
   {
     "id": "asp:direct-tempotv",
     "name": "Tempo TV",
     "sources": [
       {
-        "provider": "IPTV-org",
         "url": "https://live.artidijitalmedya.com/artidijital_tempotv/tempotv/playlist.m3u8",
+        "provider": "Artı Dijital Medya",
         "height": 720
       }
     ],
-    "poster": "https://i.imgur.com/tZpx32y.png"
+    "poster": "https://i.imgur.com/tZpx32y.png",
+    "page": "https://www.artidijitalmedya.com/embed/tv/kanalv/",
+    "rules": [
+      [
+        "live.artidijitalmedya.com",
+        "artidijital_tempotv"
+      ]
+    ],
+    "backup": "vavoo_TEMPO%20TV|group:tr"
   },
   {
     "id": "asp:direct-tivi6",
@@ -1084,7 +1209,8 @@
         "height": 720
       }
     ],
-    "poster": "https://i.imgur.com/Mbi0jbz.png"
+    "poster": "https://i.imgur.com/Mbi0jbz.png",
+    "backup": "vavoo_TIVI%206|group:tr"
   },
   {
     "id": "asp:direct-tontv",
@@ -1096,7 +1222,8 @@
         "height": 1080
       }
     ],
-    "poster": "https://i.imgur.com/f0Soeob.png"
+    "poster": "https://i.imgur.com/f0Soeob.png",
+    "backup": "vavoo_TON%20TV|group:tr"
   },
   {
     "id": "asp:direct-urfanatiktv",
@@ -1108,7 +1235,8 @@
         "height": 1080
       }
     ],
-    "poster": "https://i.imgur.com/8KO0uxn.png"
+    "poster": "https://i.imgur.com/8KO0uxn.png",
+    "backup": "vavoo_UR%20FANATIK%20TV|group:tr"
   },
   {
     "id": "asp:direct-van65tv",
@@ -1132,7 +1260,8 @@
         "height": 720
       }
     ],
-    "poster": "https://i.imgur.com/rTBX6lS.png"
+    "poster": "https://i.imgur.com/rTBX6lS.png",
+    "backup": "vavoo_YOL%20TV|group:tr"
   },
   {
     "id": "asp:direct-zaroktv",
@@ -1145,5 +1274,237 @@
       }
     ],
     "poster": "https://i.imgur.com/o0eevnb.png"
+  },
+  {
+    "id": "asp:direct-kanald",
+    "name": "Kanal D",
+    "sources": [
+      {
+        "url": "https://kdlive.duhnet.tv/S2/HLS_LIVE/kanalddainp/playlist.m3u8",
+        "provider": "Yayıncı",
+        "height": 240
+      }
+    ],
+    "page": "https://www.kanald.com.tr/canli-yayin",
+    "rules": [
+      [
+        "kdlive.duhnet.tv",
+        "kanalddai"
+      ]
+    ],
+    "backup": "vavoo_KANAL%20D|group:tr"
+  },
+  {
+    "id": "asp:direct-tvnet",
+    "name": "TVNET",
+    "sources": [
+      {
+        "url": "https://tvnet-live.lg.mncdn.com/tvnet-live/tvnet/playlist.m3u8",
+        "provider": "Yayıncı",
+        "height": 1080
+      }
+    ],
+    "page": "https://www.tvnet.com.tr/canli-yayin",
+    "rules": [
+      [
+        "tvnet-live.lg.mncdn.com",
+        "tvnet"
+      ]
+    ],
+    "backup": "vavoo_TV%20NET|group:tr"
+  },
+  {
+    "id": "asp:direct-lifetv",
+    "name": "Life TV",
+    "sources": [
+      {
+        "url": "https://live.artidijitalmedya.com/artidijital_lifetv/lifetv/playlist.m3u8",
+        "provider": "Artı Dijital Medya",
+        "height": 1080
+      }
+    ],
+    "poster": "https://asset.artidijitalmedya.com/image/channels/v1/logo_97.png?v=6",
+    "page": "https://www.artidijitalmedya.com/embed/tv/kanalv/",
+    "rules": [
+      [
+        "live.artidijitalmedya.com",
+        "artidijital_lifetv"
+      ]
+    ],
+    "backup": "vavoo_LIFE%20TV|group:tr"
+  },
+  {
+    "id": "asp:direct-konyaolaytv",
+    "name": "Konya Olay TV",
+    "sources": [
+      {
+        "url": "https://live.artidijitalmedya.com/artidijital_konyaolaytv/konyaolaytv/playlist.m3u8",
+        "provider": "Artı Dijital Medya",
+        "height": 720
+      }
+    ],
+    "poster": "https://asset.artidijitalmedya.com/image/channels/v1/logo_163.png?v=3",
+    "page": "https://www.artidijitalmedya.com/embed/tv/kanalv/",
+    "rules": [
+      [
+        "live.artidijitalmedya.com",
+        "artidijital_konyaolaytv"
+      ]
+    ],
+    "backup": "vavoo_KONYA%20OLAY%20TV|group:tr"
+  },
+  {
+    "id": "asp:direct-kontv",
+    "name": "KonTV",
+    "sources": [
+      {
+        "url": "https://canli.kontv.com.tr/live/kontv.m3u8",
+        "provider": "Yayıncı",
+        "height": 720
+      }
+    ],
+    "page": "https://kontv.tr/canli.html",
+    "rules": [
+      [
+        "canli.kontv.com.tr",
+        "kontv"
+      ]
+    ],
+    "backup": "vavoo_KON%20TV|group:tr"
+  },
+  {
+    "id": "asp:direct-artworld",
+    "name": "Art World",
+    "sources": [
+      {
+        "url": "https://live.artidijitalmedya.com/artidijital_artworld/artworld/playlist.m3u8",
+        "provider": "Artı Dijital Medya",
+        "height": 1080
+      }
+    ],
+    "poster": "https://asset.artidijitalmedya.com/image/channels/v1/logo_295.png?v=8",
+    "page": "https://www.artidijitalmedya.com/embed/tv/kanalv/",
+    "rules": [
+      [
+        "live.artidijitalmedya.com",
+        "artidijital_artworld"
+      ]
+    ]
+  },
+  {
+    "id": "asp:direct-etv",
+    "name": "E TV",
+    "sources": [
+      {
+        "url": "https://live.artidijitalmedya.com/artidijital_etv/etv/playlist.m3u8",
+        "provider": "Artı Dijital Medya",
+        "height": 720
+      }
+    ],
+    "poster": "https://asset.artidijitalmedya.com/image/channels/v1/logo_46.png?v=3",
+    "page": "https://www.artidijitalmedya.com/embed/tv/kanalv/",
+    "rules": [
+      [
+        "live.artidijitalmedya.com",
+        "artidijital_etv"
+      ]
+    ]
+  },
+  {
+    "id": "asp:direct-kanal12",
+    "name": "Kanal 12",
+    "sources": [
+      {
+        "url": "https://live.artidijitalmedya.com/artidijital_kanal12/kanal12/playlist.m3u8",
+        "provider": "Artı Dijital Medya",
+        "height": 720
+      }
+    ],
+    "poster": "https://asset.artidijitalmedya.com/image/channels/v1/logo_256.png?v=7",
+    "page": "https://www.artidijitalmedya.com/embed/tv/kanalv/",
+    "rules": [
+      [
+        "live.artidijitalmedya.com",
+        "artidijital_kanal12"
+      ]
+    ],
+    "backup": "vavoo_KANAL%2012|group:tr"
+  },
+  {
+    "id": "asp:direct-kanalv",
+    "name": "Kanal V",
+    "sources": [
+      {
+        "url": "https://live.artidijitalmedya.com/artidijital_kanalv/kanalv/playlist.m3u8",
+        "provider": "Artı Dijital Medya",
+        "height": 720
+      }
+    ],
+    "poster": "https://asset.artidijitalmedya.com/image/channels/v1/logo_88.png?v=3",
+    "page": "https://www.artidijitalmedya.com/embed/tv/kanalv/",
+    "rules": [
+      [
+        "live.artidijitalmedya.com",
+        "artidijital_kanalv"
+      ]
+    ],
+    "backup": "vavoo_KANAL%20V|group:tr"
+  },
+  {
+    "id": "asp:direct-malatyavuslattv",
+    "name": "Malatya Vuslat TV",
+    "sources": [
+      {
+        "url": "https://live.artidijitalmedya.com/artidijital_vuslattv/vuslattv/playlist.m3u8",
+        "provider": "Artı Dijital Medya",
+        "height": 720
+      }
+    ],
+    "poster": "https://asset.artidijitalmedya.com/image/channels/v1/logo_100.png?v=3",
+    "page": "https://www.artidijitalmedya.com/embed/tv/kanalv/",
+    "rules": [
+      [
+        "live.artidijitalmedya.com",
+        "artidijital_vuslattv"
+      ]
+    ]
+  },
+  {
+    "id": "asp:direct-olayturktv",
+    "name": "Olay Türk TV",
+    "sources": [
+      {
+        "url": "https://live.artidijitalmedya.com/artidijital_olayturk/olayturk/playlist.m3u8",
+        "provider": "Artı Dijital Medya",
+        "height": 1080
+      }
+    ],
+    "poster": "https://asset.artidijitalmedya.com/image/channels/v1/logo_109.png?v=3",
+    "page": "https://www.artidijitalmedya.com/embed/tv/kanalv/",
+    "rules": [
+      [
+        "live.artidijitalmedya.com",
+        "artidijital_olayturk"
+      ]
+    ]
+  },
+  {
+    "id": "asp:direct-sat7turk",
+    "name": "Sat7 Türk",
+    "sources": [
+      {
+        "url": "https://live.artidijitalmedya.com/artidijital_sat7turk/sat7turk/playlist.m3u8",
+        "provider": "Artı Dijital Medya",
+        "height": 720
+      }
+    ],
+    "poster": "https://asset.artidijitalmedya.com/image/channels/v1/logo_121.png?v=3",
+    "page": "https://www.artidijitalmedya.com/embed/tv/kanalv/",
+    "rules": [
+      [
+        "live.artidijitalmedya.com",
+        "artidijital_sat7turk"
+      ]
+    ]
   }
 ]
