@@ -1,7 +1,7 @@
 import channels from './data/channels.json';
 import direct from './data/direct-tr.json';
 const approved=channels.filter(c=>c.approved===true&&typeof c.rightsEvidence==='string'&&c.rightsEvidence.startsWith('https://')&&/^asp:[a-z0-9-]+$/.test(c.id));
-const manifest={id:'io.armageddon.live',version:'0.6.0',name:'ARMAGEDDON LIVE',description:'Türkiye • Doğrudan yayınlar ve TvVoo',resources:['catalog','meta','stream'],types:['tv'],idPrefixes:['asp:'],catalogs:[{type:'tv',id:'asp-live',name:'ARMAGEDDON LIVE'},{type:'tv',id:'asp-direct',name:'Türkiye • Doğrudan',extra:[{name:'search'},{name:'skip'}]}]};
+const manifest={id:'io.armageddon.live',version:'0.6.1',name:'ARMAGEDDON LIVE',description:'Türkiye • Doğrudan yayınlar ve TvVoo',resources:['catalog','meta','stream'],types:['tv'],idPrefixes:['asp:'],catalogs:[{type:'tv',id:'asp-live',name:'ARMAGEDDON LIVE'},{type:'tv',id:'asp-direct',name:'Türkiye • Doğrudan',extra:[{name:'search'},{name:'skip'}]}]};
 const meta=c=>({id:c.id,type:'tv',name:c.name,...(c.poster?{poster:c.poster}:{})});
 function json(body,status=200){return new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json','Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'GET, OPTIONS','Access-Control-Allow-Headers':'Content-Type','Cache-Control':'no-store'}});}
 
@@ -29,7 +29,7 @@ function external(path){
 
 const registry=env=>env.CHECKS.get(env.CHECKS.idFromName('tr-v1'));
 async function readPart(url,limit){
- const r=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(6500),headers:{'Cache-Control':'no-cache'}});
+ const r=await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(6500),headers:{'Cache-Control':'no-cache'}});
  if(!r.ok||!r.body){await r.body?.cancel();throw Error('unavailable')}
  const reader=r.body.getReader(), out=new Uint8Array(limit);
  let n=0;
@@ -826,18 +826,23 @@ async function together(c,remote,d,env){
  const choices=c?usable(c,state):[];
  const addDirect=s=>streams.push({name:'Direkt • '+s.provider,title:c.name,url:s.url,behaviorHints:{isLive:true}});
  choices.filter(s=>!s.failures).forEach(addDirect);
+ let result="none";
  if(remote){
   try{
-   const res=await fetch(origin+'/stream/tv/'+encodeURIComponent(remote)+'.json',{signal:AbortSignal.timeout(8000),redirect:'error'});
+   const res=await fetch(origin+'/stream/tv/'+encodeURIComponent(remote)+'.json',{signal:AbortSignal.timeout(8000),redirect:'manual'});
+   result=String(res.status);
    const list=(await res.json()).streams;
+   result+='-'+list.length;
    for(const s of list)if(/^https?:\/\//i.test(s.url))streams.push(s);
-  }catch{}
+  }catch(e){result+="-"+e.name}
  }
  choices.filter(s=>s.failures).forEach(addDirect);
  if(c?.id==='asp:direct-kozatv')streams.push({name:'KOZA TV • Resmî site',title:'Tarayıcıda aç',externalUrl:'https://www.kozatv.com.tr/canli'});
  if(d)streams.push({name:'D-Smart GO • Harici',title:d.name+' • Giriş veya paket gerekebilir',externalUrl:'https://www.dsmartgo.com.tr/tr/tv-izle/'+d.slug+'/'+d.number});
  const seen=new Set();
- return json({streams:streams.filter(s=>{const u=s.url||s.externalUrl;if(seen.has(u))return false;seen.add(u);return true}),cacheMaxAge:0,staleRevalidate:0,staleError:0});
+ const response=json({streams:streams.filter(s=>{const u=s.url||s.externalUrl;if(seen.has(u))return false;seen.add(u);return true}),cacheMaxAge:0,staleRevalidate:0,staleError:0});
+ response.headers.set("X-Source-Status",result);
+ return response;
 }
 async function combinedRoute(path,env){
  const alt=path.startsWith('/tvvoo/');
