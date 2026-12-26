@@ -1,7 +1,7 @@
 import channels from './data/channels.json';
 import direct from './data/direct-tr.json';
 const approved=channels.filter(c=>c.approved===true&&typeof c.rightsEvidence==='string'&&c.rightsEvidence.startsWith('https://')&&/^asp:[a-z0-9-]+$/.test(c.id));
-const manifest={id:'io.armageddon.live',version:'0.6.1',name:'ARMAGEDDON LIVE',description:'Türkiye • Doğrudan yayınlar ve TvVoo',resources:['catalog','meta','stream'],types:['tv'],idPrefixes:['asp:'],catalogs:[{type:'tv',id:'asp-live',name:'ARMAGEDDON LIVE'},{type:'tv',id:'asp-direct',name:'Türkiye • Doğrudan',extra:[{name:'search'},{name:'skip'}]}]};
+const manifest={id:'io.armageddon.live',version:'0.7.0',name:'ARMAGEDDON LIVE',description:'Türkiye • Doğrudan yayınlar ve TvVoo',resources:['catalog','meta','stream'],types:['tv'],idPrefixes:['asp:'],catalogs:[{type:'tv',id:'asp-live',name:'ARMAGEDDON LIVE'},{type:'tv',id:'asp-direct',name:'Türkiye • Doğrudan',extra:[{name:'search'},{name:'skip'}]}]};
 const meta=c=>({id:c.id,type:'tv',name:c.name,...(c.poster?{poster:c.poster}:{})});
 function json(body,status=200){return new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json','Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'GET, OPTIONS','Access-Control-Allow-Headers':'Content-Type','Cache-Control':'no-store'}});}
 
@@ -9,7 +9,7 @@ function json(body,status=200){return new Response(JSON.stringify(body),{status,
 const origin='https://tvvoo.stremio-italia.eu';
 const regions='tr it uk fr de pt es al nl ar bk ru ro pl bg'.split(' ');
 const names=['Türkiye','İtalya','Birleşik Krallık','Fransa','Almanya','Portekiz','İspanya','Arnavutluk','Hollanda','Arapça','Balkanlar','Rusya','Romanya','Polonya','Bulgaristan'];
-const tvvoo={id:'io.armageddon.live.tvvoo',name:'ARMAGEDDON LIVE • TvVoo',version:'1.1.0',
+const tvvoo={id:'io.armageddon.live.tvvoo',name:'ARMAGEDDON LIVE • TvVoo',version:'1.2.0',
  description:'TvVoo üzerinden canlı TV',types:['tv'],idPrefixes:['vavoo_'],resources:['catalog','meta','stream'],
  catalogs:regions.map((code,i)=>({type:'tv',id:'vavoo_tv_'+code,name:'TvVoo • '+names[i],extra:[{name:'search'},{name:'skip'}]}))};
 function external(path){
@@ -152,26 +152,11 @@ const listings=[
   "backup": "vavoo_KRAL%20POP%20HD%2B|group:tr"
  },
  {
-  "slug": "bbc-first",
-  "number": "1314412",
-  "name": "BBC FIRST"
- },
- {
-  "slug": "cosmoen",
-  "number": "1301767",
-  "name": "CosmoEn"
- },
- {
   "slug": "trt-diyanet-cocuk",
   "number": "1029250",
   "name": "TRT Diyanet Çocuk",
   "feed": "asp:direct-trtdiyanetcocuk",
   "backup": "vavoo_TRT%20DIYANET%20COCUK|group:tr"
- },
- {
-  "slug": "rt-international",
-  "number": "1029235",
-  "name": "RT International"
  },
  {
   "slug": "lider-haber",
@@ -180,26 +165,11 @@ const listings=[
   "backup": "vavoo_LIDER%20HABER|group:tr"
  },
  {
-  "slug": "gzt-tv",
-  "number": "1029208",
-  "name": "GZT TV"
- },
- {
-  "slug": "cgtn-documentary",
-  "number": "1029199",
-  "name": "CGTN Documentary"
- },
- {
   "slug": "diyanet-tv",
   "number": "1029196",
   "name": "Diyanet TV",
   "feed": "asp:direct-diyanettv",
   "backup": "vavoo_DIYANET%20TV|group:tr"
- },
- {
-  "slug": "on6-tv",
-  "number": "394509",
-  "name": "ON6 TV"
  },
  {
   "slug": "ht-spor",
@@ -214,30 +184,10 @@ const listings=[
   "feed": "asp:direct-cnbce"
  },
  {
-  "slug": "spor-coklu-ekran",
-  "number": "246264",
-  "name": "Spor Çoklu Ekran"
- },
- {
-  "slug": "haber-coklu-ekran",
-  "number": "246261",
-  "name": "Haber Çoklu Ekran"
- },
- {
-  "slug": "ulusal-coklu-ekran",
-  "number": "246258",
-  "name": "Ulusal Çoklu Ekran"
- },
- {
   "slug": "ekol-tv",
   "number": "246255",
   "name": "Ekol TV",
   "backup": "vavoo_EKOL%20TV|group:tr"
- },
- {
-  "slug": "moonbug",
-  "number": "246249",
-  "name": "Moonbug"
  },
  {
   "slug": "tarih-tv",
@@ -255,7 +205,8 @@ const listings=[
  {
   "slug": "szc-tv",
   "number": "246240",
-  "name": "SZC TV"
+  "name": "SZC TV",
+  "backup": "vavoo_SZC|group:tr"
  },
  {
   "slug": "flash-tv",
@@ -271,64 +222,16 @@ const listings=[
   "backup": "vavoo_LUYS%20TV|group:tr"
  },
  {
-  "slug": "sinema-tv-2",
-  "number": "246225",
-  "name": "Sinema TV 2"
- },
- {
   "slug": "disney-junior",
   "number": "246222",
-  "name": "Disney Junior"
- },
- {
-  "slug": "sinema-tv-1002",
-  "number": "246219",
-  "name": "Sinema TV 1002"
- },
- {
-  "slug": "sinema-tv-1001",
-  "number": "246216",
-  "name": "Sinema TV 1001"
- },
- {
-  "slug": "sinema-tv-comedy-2",
-  "number": "246213",
-  "name": "Sinema TV Comedy 2"
- },
- {
-  "slug": "sinema-tv-comedy",
-  "number": "246210",
-  "name": "Sinema TV Comedy"
- },
- {
-  "slug": "sinema-tv-aile-2",
-  "number": "246207",
-  "name": "Sinema TV Aile 2"
- },
- {
-  "slug": "sinema-tv-aile",
-  "number": "246204",
-  "name": "Sinema TV Aile"
- },
- {
-  "slug": "sinema-tv-aksiyon",
-  "number": "246201",
-  "name": "Sinema TV Aksiyon"
- },
- {
-  "slug": "sinema-tv-aksiyon-2",
-  "number": "246198",
-  "name": "Sinema TV Aksiyon 2"
- },
- {
-  "slug": "sinema-tv",
-  "number": "246195",
-  "name": "Sinema TV"
+  "name": "Disney Junior",
+  "backup": "vavoo_DISNEY%20JR%20HD|group:tr"
  },
  {
   "slug": "love-nature",
   "number": "246189",
-  "name": "Love Nature"
+  "name": "Love Nature",
+  "backup": "vavoo_LOVE%20NATURE%20HD|group:tr"
  },
  {
   "slug": "fx",
@@ -339,7 +242,8 @@ const listings=[
  {
   "slug": "national-geographic-wild",
   "number": "246183",
-  "name": "National Geographic WILD"
+  "name": "National Geographic WILD",
+  "backup": "vavoo_NAT%20GEO%20WILD|group:tr"
  },
  {
   "slug": "national-geographic",
@@ -366,14 +270,10 @@ const listings=[
   "backup": "vavoo_SPOR%20SMART%202|group:tr"
  },
  {
-  "slug": "azoomee",
-  "number": "246168",
-  "name": "Azoomee"
- },
- {
   "slug": "showmax",
   "number": "246165",
-  "name": "ShowMax"
+  "name": "ShowMax",
+  "backup": "vavoo_SHOW%20MAX|group:tr"
  },
  {
   "slug": "cartoon-network",
@@ -393,11 +293,6 @@ const listings=[
   "name": "TRT Belgesel",
   "feed": "asp:direct-trtbelgesel",
   "backup": "vavoo_TRT%20BELGESEL|group:tr"
- },
- {
-  "slug": "nhk-ingilizce",
-  "number": "246153",
-  "name": "NHK (İngilizce)"
  },
  {
   "slug": "moviesmart-classic",
@@ -491,7 +386,8 @@ const listings=[
  {
   "slug": "ulusal-tv",
   "number": "246099",
-  "name": "Ulusal TV"
+  "name": "Ulusal TV",
+  "backup": "vavoo_ULUSAL%20KANAL|group:tr"
  },
  {
   "slug": "halk-tv",
@@ -522,7 +418,8 @@ const listings=[
  {
   "slug": "trt-el-arabiya",
   "number": "246084",
-  "name": "TRT El Arabiya"
+  "name": "TRT El Arabiya",
+  "feed": "asp:direct-trtarabi"
  },
  {
   "slug": "cartoonito",
@@ -597,7 +494,8 @@ const listings=[
  {
   "slug": "akit",
   "number": "246042",
-  "name": "Akit"
+  "name": "Akit",
+  "backup": "vavoo_AKIT%20TV|group:tr"
  },
  {
   "slug": "trt-2",
@@ -660,11 +558,6 @@ const listings=[
   "backup": "vavoo_%C3%87OCUK%20SMART|group:tr"
  },
  {
-  "slug": "cosmosports",
-  "number": "246009",
-  "name": "CosmoSports"
- },
- {
   "slug": "sports-tv",
   "number": "246006",
   "name": "Sports TV",
@@ -679,7 +572,8 @@ const listings=[
  {
   "slug": "da-vinci-learning",
   "number": "246000",
-  "name": "Da Vinci Learning"
+  "name": "Da Vinci Learning",
+  "backup": "vavoo_DA%20VINCI|group:tr"
  },
  {
   "slug": "now",
@@ -701,11 +595,6 @@ const listings=[
   "backup": "vavoo_TEVE%202|group:tr"
  },
  {
-  "slug": "filmscreen-international",
-  "number": "245985",
-  "name": "FilmScreen International"
- },
- {
   "slug": "fashion-tv",
   "number": "245982",
   "name": "Fashion TV",
@@ -716,21 +605,6 @@ const listings=[
   "number": "245979",
   "name": "Eurosport 2",
   "backup": "vavoo_EUROSPORT%202|group:tr"
- },
- {
-  "slug": "docuscreen",
-  "number": "245976",
-  "name": "DocuScreen"
- },
- {
-  "slug": "cnn-international",
-  "number": "245973",
-  "name": "CNN International"
- },
- {
-  "slug": "bbc-world-news",
-  "number": "245970",
-  "name": "BBC World News"
  },
  {
   "slug": "bbc-earth",
@@ -803,7 +677,25 @@ const listings=[
  }
 ];
 
-const dsMenu={type:'tv',id:'dsmart-go',name:'D-Smart GO • Harici',extra:[{name:'search'},{name:'skip'}]};
+const publishers={
+ 'ht-spor':['https://www.htspor.com/canli-yayin','https://ciner.daioncdn.net/ht-spor/ht-spor.m3u8'],
+ dmax:['https://www.dmax.com.tr/canli-izle','https://dogus.daioncdn.net/dmax/dmax.m3u8'],
+ tlc:['https://www.tlctv.com.tr/canli-izle','https://dogus.daioncdn.net/tlc/tlc.m3u8'],
+ showmax:['https://www.showmax.com.tr/canli-yayin','https://ciner-live.ercdn.net/showmax/playlist.m3u8']
+};
+async function publisher(d){
+ const item=publishers[d?.slug];
+ if(!item)return null;
+ const [page,base]=item;
+ try{
+  const html=decode(await readPart(page,600000)).replaceAll('\\/','/').replaceAll('&amp;','&');
+  const url=html.match(/https:\/\/[\w.-]+\/[\w./-]+\.m3u8(?:\?[\w=&;%-]+)?/g)?.find(x=>x.startsWith(base+'?'));
+  if(url)return {name:'Direkt • Yayıncı',title:d.name,url,behaviorHints:{isLive:true}};
+ }catch{}
+ return null;
+}
+
+const dsMenu={type:'tv',id:'dsmart-go',name:'D-Smart • Nuvio',extra:[{name:'search'},{name:'skip'}]};
 manifest.catalogs.push(dsMenu);
 tvvoo.catalogs.push(dsMenu);
 const namesKey=s=>s.toLowerCase().replace(/ı/g,'i').normalize('NFD').replace(/[^a-z0-9]/g,'');
@@ -822,6 +714,7 @@ function dsMeta(d,alt){
 }
 async function together(c,remote,d,env){
  const streams=[];
+ const pending=publisher(d);
  const state=c?await snapshot(env):null;
  const choices=c?usable(c,state):[];
  const addDirect=s=>streams.push({name:'Direkt • '+s.provider,title:c.name,url:s.url,behaviorHints:{isLive:true}});
@@ -837,10 +730,10 @@ async function together(c,remote,d,env){
   }catch(e){result+="-"+e.name}
  }
  choices.filter(s=>s.failures).forEach(addDirect);
- if(c?.id==='asp:direct-kozatv')streams.push({name:'KOZA TV • Resmî site',title:'Tarayıcıda aç',externalUrl:'https://www.kozatv.com.tr/canli'});
- if(d)streams.push({name:'D-Smart GO • Harici',title:d.name+' • Giriş veya paket gerekebilir',externalUrl:'https://www.dsmartgo.com.tr/tr/tv-izle/'+d.slug+'/'+d.number});
+ const first=await pending;
+ if(first)streams.unshift(first);
  const seen=new Set();
- const response=json({streams:streams.filter(s=>{const u=s.url||s.externalUrl;if(seen.has(u))return false;seen.add(u);return true}),cacheMaxAge:0,staleRevalidate:0,staleError:0});
+ const response=json({streams:streams.filter(s=>{const u=s.url;if(!u||s.externalUrl)return false;if(seen.has(u))return false;seen.add(u);return true}),cacheMaxAge:0,staleRevalidate:0,staleError:0});
  response.headers.set("X-Source-Status",result);
  return response;
 }
@@ -859,7 +752,7 @@ async function combinedRoute(path,env){
  try{id=decodeURIComponent(m[2])}catch{return json({error:'Invalid ID'},400)}
  if(id.startsWith(alt?'vavoo_ds_':'asp:ds:')){
   const d=dsByKey.get(id.slice(alt?9:7));
-  if(!d)return json({error:'Not found'},404);
+  if(!d)return m[1]==='stream'?json({streams:[]}):json({error:'Not found'},404);
   if(m[1]==='meta')return json({meta:{...dsMeta(d,alt),videos:[{id,title:d.name}]}});
   return together(byId.get(d.feed),d.backup,d,env);
  }
