@@ -240,5 +240,75 @@
     "category": "community-addon",
     "approved": false,
     "notes": "Unverified discovery lead; canonical endpoint and upstream pending."
+  },
+  {
+    "id": "sofast",
+    "name": "SoFast",
+    "homepage": "https://www.sofast.tv/for-distributors/index.html",
+    "category": "distribution-partner",
+    "approved": false,
+    "fetchApproved": false,
+    "notes": "Platform partner catalog; official site advertises 2,300+ TV channels and HLS/DASH/SRT with XMLTV. Commercial onboarding required.",
+    "checkedDate": "2026-12-26"
+  },
+  {
+    "id": "frequency",
+    "name": "Frequency CONNECT",
+    "homepage": "https://www.frequency.com/distributors",
+    "category": "distribution-partner",
+    "approved": false,
+    "fetchApproved": false,
+    "notes": "Partner channel discovery and distribution across FAST/OTT platforms; catalog access and integration terms require onboarding.",
+    "checkedDate": "2026-12-26"
+  },
+  {
+    "id": "wurl",
+    "name": "Wurl Global FAST Pass",
+    "homepage": "https://www.wurl.com/solutions/global-fast-pass/",
+    "category": "distribution-partner",
+    "approved": false,
+    "fetchApproved": false,
+    "notes": "FAST/OTT distribution network, EPG and ad-supported delivery; partner agreement required.",
+    "checkedDate": "2026-12-26"
+  },
+  {
+    "id": "amagi-connect",
+    "name": "Amagi CONNECT",
+    "homepage": "https://www.amagi.com/products/amagi-connect",
+    "category": "distribution-partner",
+    "approved": false,
+    "fetchApproved": false,
+    "notes": "Content distribution marketplace with rights management and partner acquisition workflow; agreement required.",
+    "checkedDate": "2026-12-26"
+  },
+  {
+    "id": "fast-channels-tv",
+    "name": "FAST Channels TV",
+    "homepage": "https://www.fastchannels.tv/home",
+    "category": "distribution-partner",
+    "approved": false,
+    "fetchApproved": false,
+    "notes": "Advertises licensing for 80+ FAST linear channels; catalog and delivery terms require onboarding.",
+    "checkedDate": "2026-12-26"
+  },
+  {
+    "id": "euronews-distribution",
+    "name": "Euronews Distribution",
+    "homepage": "https://www.euronews.com/commercial/distribution/",
+    "category": "distribution-partner",
+    "approved": false,
+    "fetchApproved": false,
+    "notes": "Official broadcaster distribution for different platforms, languages and editions; confirm exact edition and rights.",
+    "checkedDate": "2026-12-26"
+  },
+  {
+    "id": "trt-distribution",
+    "name": "TRT Distribution Partnerships",
+    "homepage": "https://www.trt.net.tr/kurumsal/organizasyon-semasi/reklam-dairesi-baskanligi",
+    "category": "distribution-partner",
+    "approved": false,
+    "fetchApproved": false,
+    "notes": "Official TRT department describes distribution platform partnerships; carriage and technical access terms pending.",
+    "checkedDate": "2026-12-26"
   }
 ]
