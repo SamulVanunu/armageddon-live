@@ -16,4 +16,4 @@ jobs:
           node-version: '22'
       - run: node --check scripts/build.mjs
       - run: node scripts/build.mjs
-      - run: node --test tests/addon.test.mjs
+      - run: node --test tests/*.test.mjs
