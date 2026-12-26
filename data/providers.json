@@ -24,5 +24,64 @@
     "name": "TvVoo",
     "homepage": "https://tvvoo.stremio-italia.eu/",
     "approved": false
+  },
+  {
+    "id": "iptv-nexus",
+    "name": "IPTV Nexus",
+    "homepage": "https://github.com/dearbulut/iptv",
+    "types": [
+      "stremio",
+      "m3u",
+      "json",
+      "xmltv"
+    ],
+    "approved": false,
+    "notes": "Research candidate; stream rights and playback not verified."
+  },
+  {
+    "id": "usa-tv-next",
+    "name": "USA TV Next",
+    "homepage": "https://github.com/yowmamasita/usa-tv-next",
+    "types": [
+      "stremio"
+    ],
+    "approved": false,
+    "notes": "Research candidate; stream rights and playback not verified."
+  },
+  {
+    "id": "iptv-tv",
+    "name": "IPTV TV",
+    "homepage": "https://github.com/Speaker300/stremio-addon-iptv-tv",
+    "upstream": "iptv-org",
+    "types": [
+      "stremio",
+      "m3u"
+    ],
+    "approved": false,
+    "notes": "Research candidate; stream rights and playback not verified."
+  },
+  {
+    "id": "nexotv",
+    "name": "NexoTV",
+    "homepage": "https://github.com/joaosavi/nexotv",
+    "upstream": "iptv-org (optional)",
+    "types": [
+      "stremio",
+      "m3u",
+      "xmltv"
+    ],
+    "approved": false,
+    "notes": "Research candidate; stream rights and playback not verified."
+  },
+  {
+    "id": "stremio-tv",
+    "name": "Stremio TV",
+    "homepage": "https://github.com/sondog001-cyber/Stremio-TV",
+    "types": [
+      "stremio",
+      "xmltv"
+    ],
+    "approved": false,
+    "notes": "Research candidate; stream rights and playback not verified."
   }
 ]
