@@ -1,7 +1,7 @@
 import channels from './data/channels.json';
 import direct from './data/direct-tr.json';
 const approved=channels.filter(c=>c.approved===true&&typeof c.rightsEvidence==='string'&&c.rightsEvidence.startsWith('https://')&&/^asp:[a-z0-9-]+$/.test(c.id));
-const manifest={id:'io.armageddon.live',version:'0.5.0',name:'ARMAGEDDON LIVE',description:'Türkiye • Doğrudan yayınlar ve TvVoo',resources:['catalog','meta','stream'],types:['tv'],idPrefixes:['asp:'],catalogs:[{type:'tv',id:'asp-live',name:'ARMAGEDDON LIVE'},{type:'tv',id:'asp-direct',name:'Türkiye • Doğrudan',extra:[{name:'search'},{name:'skip'}]}]};
+const manifest={id:'io.armageddon.live',version:'0.5.1',name:'ARMAGEDDON LIVE',description:'Türkiye • Doğrudan yayınlar ve TvVoo',resources:['catalog','meta','stream'],types:['tv'],idPrefixes:['asp:'],catalogs:[{type:'tv',id:'asp-live',name:'ARMAGEDDON LIVE'},{type:'tv',id:'asp-direct',name:'Türkiye • Doğrudan',extra:[{name:'search'},{name:'skip'}]}]};
 const meta=c=>({id:c.id,type:'tv',name:c.name,...(c.poster?{poster:c.poster}:{})});
 function json(body,status=200){return new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json','Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'GET, OPTIONS','Access-Control-Allow-Headers':'Content-Type','Cache-Control':'no-store'}});}
 
@@ -85,15 +85,29 @@ async function inspect(c,old={}){
  return {time:Date.now(),sources:tested};
 }
 export class Monitor {
- constructor(ctx){this.db=ctx.storage}
+ constructor(ctx){this.db=ctx.storage;this.ctx=ctx}
+ async alarm(){
+  await this.fetch(new Request('https://internal/check',{method:'POST'}));
+ }
  async fetch(req){
   const state=(await this.db.get('state'))||{cursor:0,rows:{}};
-  if(req.method==='POST'){
+  const elapsed=Date.now()-(Date.parse(state.updated)||0);
+  if(req.method==='GET'&&elapsed>180000&&await this.db.getAlarm()===null){
+   await this.db.setAlarm(Date.now()+150000);
+   this.ctx.waitUntil(this.alarm());
+  }
+  if(req.method==='POST'&&elapsed>90000&&!this.running){
+   this.running=true;
+   try{
    const batch=Array.from({length:4},(_,i)=>direct[(state.cursor+i)%direct.length]);
    await Promise.all(batch.map(async c=>{state.rows[c.id]=await inspect(c,state.rows[c.id])}));
    state.cursor=(state.cursor+4)%direct.length;
    state.updated=new Date().toISOString();
    await this.db.put('state',state);
+   }finally{
+    this.running=false;
+    await this.db.setAlarm(Date.now()+150000);
+   }
   }
   return json(state);
  }
