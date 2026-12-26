@@ -1,0 +1,1149 @@
+[
+  {
+    "id": "asp:direct-trt1",
+    "name": "TRT 1",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://tv-trt1.medya.trt.com.tr/master.m3u8",
+        "height": 360
+      }
+    ],
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/TRT_1_logo_%282021-%29.svg/960px-TRT_1_logo_%282021-%29.svg.png"
+  },
+  {
+    "id": "asp:direct-trt2",
+    "name": "TRT 2",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://tv-trt2.medya.trt.com.tr/master.m3u8",
+        "height": 720
+      }
+    ],
+    "poster": "https://i.imgur.com/iOCQdyD.png"
+  },
+  {
+    "id": "asp:direct-trtarabi",
+    "name": "TRT Arabi",
+    "sources": [
+      {
+        "provider": "Free-TV",
+        "url": "https://tv-trtarabi.medya.trt.com.tr/master.m3u8",
+        "height": 1080
+      }
+    ],
+    "poster": "https://i.imgur.com/yyhWOZs.png"
+  },
+  {
+    "id": "asp:direct-trtavaz",
+    "name": "TRT Avaz",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://tv-trtavaz.medya.trt.com.tr/master.m3u8",
+        "height": 720
+      }
+    ],
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/TRT_Avaz_logo.svg/960px-TRT_Avaz_logo.svg.png"
+  },
+  {
+    "id": "asp:direct-trtbelgesel",
+    "name": "TRT Belgesel",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://tv-trtbelgesel.medya.trt.com.tr/master.m3u8",
+        "height": 360
+      }
+    ],
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/TRT_Belgesel_logo_%282019-%29.svg/960px-TRT_Belgesel_logo_%282019-%29.svg.png"
+  },
+  {
+    "id": "asp:direct-trtdiyanetcocuk",
+    "name": "TRT Diyanet Çocuk",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://tv-trtdiyanetcocuk.medya.trt.com.tr/master.m3u8",
+        "height": 720
+      }
+    ],
+    "poster": "https://i.imgur.com/8PmXz9t.png"
+  },
+  {
+    "id": "asp:direct-trteba",
+    "name": "TRT EBA",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://tv-e-okul01.medya.trt.com.tr/master.m3u8",
+        "height": 720
+      }
+    ],
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/TRT_EBA_TV_logo.svg/960px-TRT_EBA_TV_logo.svg.png"
+  },
+  {
+    "id": "asp:direct-trtgenc",
+    "name": "TRT Genç",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://tv-trtgenc.medya.trt.com.tr/master.m3u8",
+        "height": 360
+      }
+    ],
+    "poster": "https://i.imgur.com/fCHQYWS.png"
+  },
+  {
+    "id": "asp:direct-trthaber",
+    "name": "TRT Haber",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://tv-trthaber.medya.trt.com.tr/master.m3u8",
+        "height": 720
+      }
+    ],
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/TRT_Haber_Eyl%C3%BCl_2020_Logo.svg/960px-TRT_Haber_Eyl%C3%BCl_2020_Logo.svg.png"
+  },
+  {
+    "id": "asp:direct-trtkurdi",
+    "name": "TRT Kurdî",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://tv-trtkurdi.medya.trt.com.tr/master.m3u8",
+        "height": 720
+      }
+    ],
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/79/TRT_Kurd%C3%AE_logo.svg/960px-TRT_Kurd%C3%AE_logo.svg.png"
+  },
+  {
+    "id": "asp:direct-trtmuzik",
+    "name": "TRT Müzik",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://tv-trtmuzik.medya.trt.com.tr/master.m3u8",
+        "height": 720
+      }
+    ],
+    "poster": "https://i.imgur.com/JgUzRH8.png"
+  },
+  {
+    "id": "asp:direct-trtspor",
+    "name": "TRT Spor",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://tv-trtspor1.medya.trt.com.tr/master.m3u8",
+        "height": 720
+      }
+    ],
+    "poster": "https://i.imgur.com/6tv0zxh.png"
+  },
+  {
+    "id": "asp:direct-trtspor2",
+    "name": "TRT Spor 2",
+    "sources": [
+      {
+        "provider": "Free-TV",
+        "url": "https://tv-trtspor2.medya.trt.com.tr/master.m3u8",
+        "height": 360
+      }
+    ],
+    "poster": "https://i.imgur.com/ysKteM8.png"
+  },
+  {
+    "id": "asp:direct-trtturk",
+    "name": "TRT Türk",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://tv-trtturk.medya.trt.com.tr/master.m3u8",
+        "height": 360
+      }
+    ],
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/TRT_T%C3%BCrk_logo.svg/960px-TRT_T%C3%BCrk_logo.svg.png"
+  },
+  {
+    "id": "asp:direct-trtworld",
+    "name": "TRT World",
+    "sources": [
+      {
+        "provider": "Free-TV",
+        "url": "https://tv-trtworld.medya.trt.com.tr/master.m3u8",
+        "height": 1080
+      }
+    ],
+    "poster": "https://i.imgur.com/JEA2xpv.png"
+  },
+  {
+    "id": "asp:direct-trtcocuk",
+    "name": "TRT Çocuk",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://tv-trtcocuk.medya.trt.com.tr/master.m3u8",
+        "height": 720
+      }
+    ],
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/TRT_%C3%87ocuk_logo_%282021%29.svg/960px-TRT_%C3%87ocuk_logo_%282021%29.svg.png"
+  },
+  {
+    "id": "asp:direct-24tv",
+    "name": "24 TV",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://kanal24-live.lg.mncdn.com/kanal24_turkmedya/live.m3u8",
+        "height": 1080
+      }
+    ],
+    "poster": "https://i.imgur.com/8FO41es.png"
+  },
+  {
+    "id": "asp:direct-360",
+    "name": "360",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://360tv-live.lg.mncdn.com/tv360_turkmedya/live.m3u8",
+        "height": 1080
+      }
+    ],
+    "poster": "https://i.imgur.com/agn47sQ.png"
+  },
+  {
+    "id": "asp:direct-4utv",
+    "name": "4U TV",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://hls.4utv.live/hls/stream.m3u8",
+        "height": 720
+      }
+    ],
+    "poster": "https://i.imgur.com/PexhKwp.png"
+  },
+  {
+    "id": "asp:direct-ahaber",
+    "name": "A Haber",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/ahaber/ahaber.m3u8",
+        "height": 1080
+      }
+    ],
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Ahaber_Logo.png"
+  },
+  {
+    "id": "asp:direct-apara",
+    "name": "A Para",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/apara/apara.m3u8",
+        "height": 1080
+      }
+    ],
+    "poster": "https://i.imgur.com/GjHnq0c.png"
+  },
+  {
+    "id": "asp:direct-a2tv",
+    "name": "A2TV",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/a2tv/a2tv.m3u8",
+        "height": 1080
+      }
+    ],
+    "poster": "https://iatv.tmgrup.com.tr/site/v2/a2tv/i/a2tv-logo.png"
+  },
+  {
+    "id": "asp:direct-alzahratvturkic",
+    "name": "Al-Zahra TV Turkic",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://live.al-zahratv.com/live/playlist.m3u8",
+        "height": 720
+      }
+    ],
+    "poster": "https://i.imgur.com/QEHKGnG.png"
+  },
+  {
+    "id": "asp:direct-almahriahtv",
+    "name": "Almahriah TV",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://starmenajo.com/hls/almahriah/index.m3u8",
+        "height": 576
+      }
+    ],
+    "poster": "https://i.imgur.com/GgEeTNr.png"
+  },
+  {
+    "id": "asp:direct-altastv",
+    "name": "Altas TV",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://edge.taksimbilisim.com/altastv/bant1/playlist.m3u8",
+        "height": 720
+      }
+    ],
+    "poster": "https://i.imgur.com/XaJ7fp6.png"
+  },
+  {
+    "id": "asp:direct-anadolunettv",
+    "name": "Anadolu Net TV",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://live.artidijitalmedya.com/artidijital_anadolunet/anadolunet/playlist.m3u8",
+        "height": 1080
+      }
+    ],
+    "poster": "https://www.anadolunettv.com/d/r/logo.png"
+  },
+  {
+    "id": "asp:direct-benguturktv",
+    "name": "Benguturk TV",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://tv.ensonhaber.com/benguturk/benguturk.m3u8",
+        "height": 720
+      }
+    ],
+    "poster": "https://i.imgur.com/p3ON1oX.png"
+  },
+  {
+    "id": "asp:direct-beyaztv",
+    "name": "Beyaz TV",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://beyaztv-live.daioncdn.net/beyaztv/beyaztv.m3u8",
+        "height": 1080
+      }
+    ],
+    "poster": "https://i.imgur.com/uykIdML.png"
+  },
+  {
+    "id": "asp:direct-bikanal",
+    "name": "Bi Kanal",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://bikanal-live.ercdn.net/bikanal/bikanal.m3u8",
+        "height": 1080
+      }
+    ],
+    "poster": "https://www.bikanal.com/frontend/img/logo.webp"
+  },
+  {
+    "id": "asp:direct-cnbce",
+    "name": "CNBC-e",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://hnpsechtsc.turknet.ercdn.net/xpnvudnlsv/cnbc-e/cnbc-e.m3u8",
+        "height": 1080
+      }
+    ],
+    "poster": "https://s.cnbce.com/dist/images/logo-nav.png"
+  },
+  {
+    "id": "asp:direct-ciftcitv",
+    "name": "Ciftci TV",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://live.artidijitalmedya.com/artidijital_ciftcitv/ciftcitv/playlist.m3u8",
+        "height": 720
+      }
+    ],
+    "poster": "https://i.imgur.com/CLzP4vL.png"
+  },
+  {
+    "id": "asp:direct-cine1",
+    "name": "Cine 1",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://canliyayin.cine1.com.tr/memfs/cbaef080-a742-4644-9e9e-2b9f6a5103c3.m3u8",
+        "height": 1080
+      }
+    ],
+    "poster": "https://www.cine1.com.tr/img/cine1loogo.png"
+  },
+  {
+    "id": "asp:direct-dha",
+    "name": "DHA",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://603c568fccdf5.streamlock.net/live/dhaweb1_C5efC/playlist.m3u8",
+        "height": 720
+      }
+    ],
+    "poster": "https://i.imgur.com/VZhag2x.png"
+  },
+  {
+    "id": "asp:direct-denizpostasitv",
+    "name": "Deniz Postasi TV",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://live.artidijitalmedya.com/artidijital_denizpostasi/denizpostasi/playlist.m3u8",
+        "height": 720
+      }
+    ],
+    "poster": "https://i.imgur.com/Mm8hdfx.png"
+  },
+  {
+    "id": "asp:direct-diyanettv",
+    "name": "Diyanet TV",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://eustr73.mediatriple.net/videoonlylive/mtikoimxnztxlive/broadcast_5e3bf95a47e07.smil/playlist.m3u8",
+        "height": 1080
+      }
+    ],
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/43/Diyanet_TV_logo.svg/960px-Diyanet_TV_logo.svg.png"
+  },
+  {
+    "id": "asp:direct-diyartv",
+    "name": "Diyar TV",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://live.artidijitalmedya.com/artidijital_diyartv/diyartv/playlist.m3u8",
+        "height": 720
+      }
+    ],
+    "poster": "https://i.imgur.com/qWkHjRA.png"
+  },
+  {
+    "id": "asp:direct-dosttv",
+    "name": "Dost TV",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://dost.stream.emsal.im/tv/live.m3u8",
+        "height": 576
+      }
+    ],
+    "poster": "https://dosttv.com/wp-content/uploads/2022/02/dost_logo.png"
+  },
+  {
+    "id": "asp:direct-dreamturk",
+    "name": "Dream Turk",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://live.duhnet.tv/S2/HLS_LIVE/dreamturknp/playlist.m3u8",
+        "height": 240
+      }
+    ],
+    "poster": "https://i.imgur.com/vJ8VaZi.png"
+  },
+  {
+    "id": "asp:direct-edessatv",
+    "name": "Edessa TV",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://canli.edessatv.com/hls/stream.m3u8",
+        "height": 1080
+      }
+    ],
+    "poster": "https://i.imgur.com/rhU6j9I.png"
+  },
+  {
+    "id": "asp:direct-ekoturk",
+    "name": "Ekoturk",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://cdn.ekoturk.net/hls/master.m3u8",
+        "height": 720
+      }
+    ],
+    "poster": "https://www.dsmart.com.tr/epg/images/0x60/5ffc18c6cfef0b15933a8b65"
+  },
+  {
+    "id": "asp:direct-elsharqtv",
+    "name": "Elsharq TV",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://mn-nl.mncdn.com/elsharq_live/live/playlist.m3u8",
+        "height": 720
+      }
+    ],
+    "poster": "https://i.imgur.com/8vmfZb5.png"
+  },
+  {
+    "id": "asp:direct-eurod",
+    "name": "Euro D",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://live.duhnet.tv/S2/HLS_LIVE/eurodnp/playlist.m3u8",
+        "height": 240
+      }
+    ],
+    "poster": "https://i.imgur.com/x9kHsXo.png"
+  },
+  {
+    "id": "asp:direct-finansturktv",
+    "name": "Finans Turk TV",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://yayin30.haber100.com/live/finansturk/playlist.m3u8",
+        "height": 720
+      }
+    ],
+    "poster": "https://i.ibb.co/wBwmB1T/iY0osc7.png"
+  },
+  {
+    "id": "asp:direct-flashhabertv",
+    "name": "Flash Haber TV",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://b01c02nl.mediatriple.net/videoonlylive/mtyycglqauzjhlive/broadcast_67c053c48829f.smil/playlist.m3u8",
+        "height": 1080
+      },
+      {
+        "provider": "Maviing",
+        "url": "https://flashhaber-live.ercdn.net/flashhaber/flashhaber_1080p.m3u8",
+        "height": 1080
+      }
+    ],
+    "poster": "https://i.ibb.co/4ntLXmKw/N5-EVE5b0-SFu6-Uwcg-AJVxxw.webp "
+  },
+  {
+    "id": "asp:direct-fortunatv",
+    "name": "Fortuna TV",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://edge.taksimbilisim.com/ftvturk/bant1/playlist.m3u8",
+        "height": 1080
+      }
+    ],
+    "poster": "https://i.imgur.com/ZbUSlOC.png"
+  },
+  {
+    "id": "asp:direct-haberglobal",
+    "name": "Haber Global",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://tv.ensonhaber.com/haberglobal/haberglobal.m3u8",
+        "height": 720
+      }
+    ],
+    "poster": "https://i.imgur.com/fu6XeGS.png"
+  },
+  {
+    "id": "asp:direct-haberturktv",
+    "name": "Haberturk TV",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://tv.ensonhaber.com/haberturk/haberturk.m3u8",
+        "height": 1080
+      }
+    ],
+    "poster": "https://i.imgur.com/6Tw3rUp.png"
+  },
+  {
+    "id": "asp:direct-halktv",
+    "name": "Halk TV",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://halktv-live.daioncdn.net/halktv/halktv.m3u8",
+        "height": 1080
+      }
+    ],
+    "poster": "https://i.imgur.com/xM0HA30.png"
+  },
+  {
+    "id": "asp:direct-ilketv",
+    "name": "Ilke TV",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://stream.ilketv.com.tr/hls/ilkecanli.m3u8",
+        "height": 1080
+      }
+    ],
+    "poster": "https://ilketv.com.tr/wp-content/uploads/2024/06/logo.png"
+  },
+  {
+    "id": "asp:direct-kanal15",
+    "name": "Kanal 15",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://live.artidijitalmedya.com/artidijital_kanal15/kanal15/playlist.m3u8",
+        "height": 720
+      }
+    ],
+    "poster": "https://i.imgur.com/wb1Cdc9.png"
+  },
+  {
+    "id": "asp:direct-kanal23",
+    "name": "Kanal 23",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://cdn-kanal23.yayin.com.tr/kanal23/index.m3u8",
+        "height": 480
+      }
+    ],
+    "poster": "https://i.imgur.com/3br8RCq.png"
+  },
+  {
+    "id": "asp:direct-kanal7",
+    "name": "Kanal 7",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://kanal7-live.daioncdn.net/kanal7/kanal7.m3u8",
+        "height": 1080
+      }
+    ],
+    "poster": "https://i.imgur.com/0gq9xOm.png"
+  },
+  {
+    "id": "asp:direct-kanal7avrupa",
+    "name": "Kanal 7 Avrupa",
+    "sources": [
+      {
+        "provider": "Maviing",
+        "url": "https://livetv.radyotvonline.net/kanal7live/kanal7avr/chunklist.m3u8",
+        "height": 1080
+      },
+      {
+        "provider": "IPTV-org",
+        "url": "https://livetv.radyotvonline.net/kanal7live/kanal7avr/playlist.m3u8",
+        "height": 1080
+      }
+    ],
+    "poster": "https://i.imgur.com/wlfyj5l.png"
+  },
+  {
+    "id": "asp:direct-kanalfirat",
+    "name": "Kanal Firat",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://live.artidijitalmedya.com/artidijital_kanalfirat/kanalfirat/playlist.m3u8",
+        "height": 720
+      }
+    ],
+    "poster": "https://i.imgur.com/3o8Rokp.png"
+  },
+  {
+    "id": "asp:direct-kaytv",
+    "name": "Kay TV",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://live.artidijitalmedya.com/artidijital_kaytv/kaytv/playlist.m3u8",
+        "height": 720
+      }
+    ],
+    "poster": "https://i.imgur.com/MymuDJ1.png"
+  },
+  {
+    "id": "asp:direct-kayitv",
+    "name": "Kayi TV",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://mediaserver1.castpin.com/hls/kayitv/index.m3u8",
+        "height": 1080
+      }
+    ],
+    "poster": "https://www.kayitv.tv/assets/kayi-tv-logo.png"
+  },
+  {
+    "id": "asp:direct-kocaelitv",
+    "name": "Kocaeli TV",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://edge.taksimbilisim.com/kocaelitv/bant1/playlist.m3u8",
+        "height": 1080
+      }
+    ],
+    "poster": "https://i.imgur.com/LeTP4zq.png"
+  },
+  {
+    "id": "asp:direct-lalegultv",
+    "name": "Lalegul TV",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://lbl.netmedya.net/hls/lalegultv.m3u8",
+        "height": 720
+      }
+    ],
+    "poster": "https://i.imgur.com/wwCysFs.png"
+  },
+  {
+    "id": "asp:direct-linetv",
+    "name": "Line TV",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://edge.taksimbilisim.com/linetv/bant1/playlist.m3u8",
+        "height": 720
+      }
+    ],
+    "poster": "https://i.imgur.com/6GNp7f8.png"
+  },
+  {
+    "id": "asp:direct-luystv",
+    "name": "Luys TV",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://b01c02nl.mediatriple.net/videoonlylive/mtpayqrfkgirxelive/broadcast_5e91c5ac96898.smil/playlist.m3u8",
+        "height": 1080
+      }
+    ],
+    "poster": "https://i.imgur.com/9EruWIQ.png"
+  },
+  {
+    "id": "asp:direct-mavikaradeniztv",
+    "name": "MaviKaradeniz TV",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://live.artidijitalmedya.com/artidijital_mavikaradeniz/mavikaradeniz/playlist.m3u8",
+        "height": 720
+      }
+    ],
+    "poster": "https://i.imgur.com/wyWappU.png"
+  },
+  {
+    "id": "asp:direct-mercantv",
+    "name": "Mercan TV",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://live.artidijitalmedya.com/artidijital_mercantv/mercantv/playlist.m3u8",
+        "height": 576
+      }
+    ],
+    "poster": "https://i.imgur.com/3CWV8bS.png"
+  },
+  {
+    "id": "asp:direct-minikacocuk",
+    "name": "Minika Cocuk",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/minikago_cocuk/minikago_cocuk.m3u8",
+        "height": 720
+      }
+    ],
+    "poster": "https://i.imgur.com/VCywMTv.png"
+  },
+  {
+    "id": "asp:direct-minikago",
+    "name": "Minika Go",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/minikago/minikago.m3u8",
+        "height": 720
+      }
+    ],
+    "poster": "https://i.imgur.com/qIoipDq.png"
+  },
+  {
+    "id": "asp:direct-mojtv",
+    "name": "Moj TV",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://mojhls.wns.live/hls/stream.m3u8",
+        "height": 720
+      }
+    ],
+    "poster": "https://tvmoj.com/wp-content/uploads/2026/02/logojadidmoj-1-300x143.png"
+  },
+  {
+    "id": "asp:direct-number1ask",
+    "name": "Number 1 Ask",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://b01c02nl.mediatriple.net/videoonlylive/mtkgeuihrlfwlive/u_stream_5c9e18f9cea15_1/playlist.m3u8",
+        "height": 720
+      }
+    ],
+    "poster": "https://i.imgur.com/slwbux7.png"
+  },
+  {
+    "id": "asp:direct-number1damar",
+    "name": "Number 1 Damar",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://b01c02nl.mediatriple.net/videoonlylive/mtkgeuihrlfwlive/u_stream_5c9e198784bdc_1/playlist.m3u8",
+        "height": 720
+      }
+    ],
+    "poster": "https://i.imgur.com/rYtbAGZ.png"
+  },
+  {
+    "id": "asp:direct-number1dance",
+    "name": "Number 1 Dance",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://b01c02nl.mediatriple.net/videoonlylive/mtkgeuihrlfwlive/u_stream_5c9e2aa8acf44_1/playlist.m3u8",
+        "height": 720
+      }
+    ],
+    "poster": "https://i.imgur.com/ZM4PSyq.png"
+  },
+  {
+    "id": "asp:direct-number1tv",
+    "name": "Number 1 TV",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://b01c02nl.mediatriple.net/videoonlylive/mtkgeuihrlfwlive/broadcast_5c9e17cd59e8b.smil/playlist.m3u8",
+        "height": 720
+      }
+    ],
+    "poster": "https://i.imgur.com/02cDIBi.png"
+  },
+  {
+    "id": "asp:direct-on4tv",
+    "name": "On4 TV",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://live.artidijitalmedya.com/artidijital_on4tv/on4tv/playlist.m3u8",
+        "height": 720
+      }
+    ],
+    "poster": "https://i.imgur.com/qGRa1KI.png"
+  },
+  {
+    "id": "asp:direct-persianaturkiye",
+    "name": "Persiana Turkiye",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://turkhls.persiana.live/hls/stream.m3u8",
+        "height": 720
+      }
+    ]
+  },
+  {
+    "id": "asp:direct-powerdance",
+    "name": "Power Dance",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://livetv.powerapp.com.tr/dance/dance.smil/playlist.m3u8",
+        "height": 1080
+      }
+    ],
+    "poster": "https://i.imgur.com/QpPteBO.png"
+  },
+  {
+    "id": "asp:direct-powerturkakustik",
+    "name": "PowerTurk Akustik",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://livetv.powerapp.com.tr/pturkakustik/akustik.smil/playlist.m3u8",
+        "height": 1080
+      }
+    ],
+    "poster": "https://i.imgur.com/driabBO.png"
+  },
+  {
+    "id": "asp:direct-powerturktv",
+    "name": "PowerTürk TV",
+    "sources": [
+      {
+        "provider": "Maviing",
+        "url": "https://live.artidijitalmedya.com/artidijital_powerturktv/powerturktv/chunks.m3u8",
+        "height": 1080
+      }
+    ],
+    "poster": "https://i.ibb.co/4ntLXmKw/N5-EVE5b0-SFu6-Uwcg-AJVxxw.webp"
+  },
+  {
+    "id": "asp:direct-radyogunes",
+    "name": "Radyo Gunes",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://hls.radyogunes.com/live-video/visual.m3u8",
+        "height": 360
+      }
+    ],
+    "poster": "https://www.radyogunes.com/radiodns/logos/gunes-fm-600x600.png"
+  },
+  {
+    "id": "asp:direct-sercemtv",
+    "name": "Sercem TV",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://canli.sercemtv.com.tr/hls/0/stream.m3u8",
+        "height": 1080
+      }
+    ],
+    "poster": "https://sercemtv.com.tr/sercemlogo.jpg"
+  },
+  {
+    "id": "asp:direct-showtv",
+    "name": "Show TV",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://rmtftbjlne.turknet.ercdn.net/bpeytmnqyp/showtv/showtv_1080p.m3u8",
+        "height": 1080
+      }
+    ],
+    "poster": "https://i.imgur.com/1l7SCCu.png"
+  },
+  {
+    "id": "asp:direct-showturk",
+    "name": "Show Turk",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://rmtftbjlne.turknet.ercdn.net/bpeytmnqyp/showturk/showturk.m3u8",
+        "height": 1080
+      }
+    ],
+    "poster": "https://i.imgur.com/fdZpGDj.png"
+  },
+  {
+    "id": "asp:direct-spacetoonturkey",
+    "name": "Spacetoon Turkey",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://live-tr-next.spacetoongo.com/ST_TR_NEXT/hls/h7qefeiwfbjn1.m3u8",
+        "height": 720
+      }
+    ],
+    "poster": "https://upload.wikimedia.org/wikipedia/tr/2/2b/Spacetoon_logo.png"
+  },
+  {
+    "id": "asp:direct-tbmmtv",
+    "name": "TBMM TV",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://meclistv-live.ercdn.net/meclistv/meclistv.m3u8",
+        "height": 720
+      }
+    ],
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/TBMM_TV_logo.svg/960px-TBMM_TV_logo.svg.png"
+  },
+  {
+    "id": "asp:direct-tgrthaber",
+    "name": "TGRT Haber",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://canli.tgrthaber.com/tgrt.m3u8",
+        "height": 720
+      },
+      {
+        "provider": "Maviing",
+        "url": "https://tgrthaber-live.daioncdn.net/tgrthaber/tgrthaber_1080p.m3u8",
+        "height": 1080
+      }
+    ],
+    "poster": "https://i.ibb.co/4ntLXmKw/N5-EVE5b0-SFu6-Uwcg-AJVxxw.webp "
+  },
+  {
+    "id": "asp:direct-tv264",
+    "name": "TV 264",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://b01c02nl.mediatriple.net/videoonlylive/mtdxkkitgbrckilive/broadcast_5ee244263fd6d.smil/playlist.m3u8",
+        "height": 1080
+      }
+    ],
+    "poster": "https://i.imgur.com/tudXdOZ.png"
+  },
+  {
+    "id": "asp:direct-tv4",
+    "name": "TV 4",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://tv4-live.lg.mncdn.com/tv4_turkmedya/live.m3u8",
+        "height": 1080
+      }
+    ],
+    "poster": "https://i.imgur.com/UpsQsbd.png"
+  },
+  {
+    "id": "asp:direct-tv41",
+    "name": "TV 41",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://live.artidijitalmedya.com/artidijital_tv41/tv41/playlist.m3u8",
+        "height": 720
+      }
+    ],
+    "poster": "https://i.imgur.com/6T472LM.png"
+  },
+  {
+    "id": "asp:direct-tv42",
+    "name": "TV 42",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://canliyayin.tv42.com.tr/memfs/0c8c4bc7-550a-4239-8e3d-6f4d768391bb.m3u8",
+        "height": 480
+      }
+    ],
+    "poster": "https://www.tv42.com.tr/logo.png"
+  },
+  {
+    "id": "asp:direct-tv52",
+    "name": "TV 52",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://edge.taksimbilisim.com/tv52/bant1/playlist.m3u8",
+        "height": 720
+      }
+    ],
+    "poster": "https://i.imgur.com/k4R5CzO.png"
+  },
+  {
+    "id": "asp:direct-tele1",
+    "name": "Tele 1",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://tele1-live.ercdn.net/tele1/tele1.m3u8",
+        "height": 1080
+      },
+      {
+        "provider": "Maviing",
+        "url": "https://tele1-live.ercdn.net/tele1/tele1_1080p.m3u8",
+        "height": 1080
+      }
+    ],
+    "poster": "https://i.ibb.co/4ntLXmKw/N5-EVE5b0-SFu6-Uwcg-AJVxxw.webp "
+  },
+  {
+    "id": "asp:direct-tempotv",
+    "name": "Tempo TV",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://live.artidijitalmedya.com/artidijital_tempotv/tempotv/playlist.m3u8",
+        "height": 720
+      }
+    ],
+    "poster": "https://i.imgur.com/tZpx32y.png"
+  },
+  {
+    "id": "asp:direct-tivi6",
+    "name": "Tivi 6",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://live.artidijitalmedya.com/artidijital_tivi6/tivi6/playlist.m3u8",
+        "height": 720
+      }
+    ],
+    "poster": "https://i.imgur.com/Mbi0jbz.png"
+  },
+  {
+    "id": "asp:direct-tontv",
+    "name": "Ton TV",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://live.artidijitalmedya.com/artidijital_tontv/tontv/playlist.m3u8",
+        "height": 1080
+      }
+    ],
+    "poster": "https://i.imgur.com/f0Soeob.png"
+  },
+  {
+    "id": "asp:direct-urfanatiktv",
+    "name": "Urfa Natik TV",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://live.artidijitalmedya.com/artidijital_urfanatiktv/urfanatiktv/playlist.m3u8",
+        "height": 1080
+      }
+    ],
+    "poster": "https://i.imgur.com/8KO0uxn.png"
+  },
+  {
+    "id": "asp:direct-van65tv",
+    "name": "Van 65 TV",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://live.artidijitalmedya.com/artidijital_van65/van65/playlist.m3u8",
+        "height": 720
+      }
+    ],
+    "poster": "https://van65tv.com/assets/images/logo/logo.png"
+  },
+  {
+    "id": "asp:direct-yoltv",
+    "name": "YOL TV",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://live.yoltv.com/hls/stream.m3u8",
+        "height": 720
+      }
+    ],
+    "poster": "https://i.imgur.com/rTBX6lS.png"
+  },
+  {
+    "id": "asp:direct-zaroktv",
+    "name": "Zarok TV",
+    "sources": [
+      {
+        "provider": "IPTV-org",
+        "url": "https://zindikurmanci.zaroktv.com.tr/hls/stream.m3u8",
+        "height": 1080
+      }
+    ],
+    "poster": "https://i.imgur.com/o0eevnb.png"
+  }
+]
