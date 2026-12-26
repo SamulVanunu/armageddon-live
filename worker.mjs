@@ -1,7 +1,7 @@
 import channels from './data/channels.json';
 import direct from './data/direct-tr.json';
 const approved=channels.filter(c=>c.approved===true&&typeof c.rightsEvidence==='string'&&c.rightsEvidence.startsWith('https://')&&/^asp:[a-z0-9-]+$/.test(c.id));
-const manifest={id:'io.armageddon.live',version:'0.8.0',name:'ARMAGEDDON LIVE',description:'Türkiye • Doğrudan yayınlar ve TvVoo',resources:['catalog','meta','stream'],types:['tv'],idPrefixes:['asp:'],catalogs:[{type:'tv',id:'asp-live',name:'ARMAGEDDON LIVE'},{type:'tv',id:'asp-direct',name:'Türkiye • Doğrudan',extra:[{name:'search'},{name:'skip'}]}]};
+const manifest={id:'io.armageddon.live',version:'0.9.0',name:'ARMAGEDDON LIVE',description:'Türkiye • Doğrudan yayınlar ve TvVoo',resources:['catalog','meta','stream'],types:['tv'],idPrefixes:['asp:'],catalogs:[{type:'tv',id:'asp-live',name:'ARMAGEDDON LIVE'},{type:'tv',id:'asp-direct',name:'Türkiye • Doğrudan',extra:[{name:'search'},{name:'skip'}]}]};
 const meta=c=>({id:c.id,type:'tv',name:c.name,...(c.poster?{poster:c.poster}:{})});
 function json(body,status=200){return new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json','Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'GET, OPTIONS','Access-Control-Allow-Headers':'Content-Type','Cache-Control':'no-store'}});}
 
@@ -9,7 +9,7 @@ function json(body,status=200){return new Response(JSON.stringify(body),{status,
 const origin='https://tvvoo.stremio-italia.eu';
 const regions='tr it uk fr de pt es al nl ar bk ru ro pl bg'.split(' ');
 const names=['Türkiye','İtalya','Birleşik Krallık','Fransa','Almanya','Portekiz','İspanya','Arnavutluk','Hollanda','Arapça','Balkanlar','Rusya','Romanya','Polonya','Bulgaristan'];
-const tvvoo={id:'io.armageddon.live.tvvoo',name:'ARMAGEDDON LIVE • TvVoo',version:'1.3.0',
+const tvvoo={id:'io.armageddon.live.tvvoo',name:'ARMAGEDDON LIVE • TvVoo',version:'1.4.0',
  description:'TvVoo üzerinden canlı TV',types:['tv'],idPrefixes:['vavoo_'],resources:['catalog','meta','stream'],
  catalogs:regions.map((code,i)=>({type:'tv',id:'vavoo_tv_'+code,name:'TvVoo • '+names[i],extra:[{name:'search'},{name:'skip'}]}))};
 function external(path){
@@ -175,7 +175,8 @@ const listings=[
   "slug": "ht-spor",
   "number": "394506",
   "name": "HT Spor",
-  "backup": "vavoo_HT%20SPOR%20HD|group:tr"
+  "backup": "vavoo_HT%20SPOR%20HD|group:tr",
+  "feed": "asp:direct-htspor"
  },
  {
   "slug": "cnbc-e",
@@ -255,7 +256,8 @@ const listings=[
   "slug": "trt-spor-yildiz",
   "number": "246177",
   "name": "Trt Spor Yıldız",
-  "backup": "vavoo_TRT%20SPOR%20YILDIZ|group:tr"
+  "backup": "vavoo_TRT%20SPOR%20YILDIZ|group:tr",
+  "feed": "asp:direct-trtspor2"
  },
  {
   "slug": "tv-100",
@@ -831,6 +833,315 @@ for(const d of listings){
  if(d.backup)dsByBackup.set(d.backup,d);
  if(d.feed)dsByKey.set(d.feed,d);
 }
+
+const groups=[
+ {
+  "name": "beIN SPORTS 1",
+  "backup": "vavoo_BEIN%20SPORTS%201|group:tr",
+  "poster": "https://raw.githubusercontent.com/qwertyuiop8899/logo/main/generated-covers-world/portrait/bein-sports-1.jpg"
+ },
+ {
+  "name": "beIN SPORTS 2",
+  "backup": "vavoo_BEIN%20SPORTS%202|group:tr",
+  "poster": "https://raw.githubusercontent.com/qwertyuiop8899/logo/main/generated-covers-world/portrait/bein-sports-2.jpg"
+ },
+ {
+  "name": "beIN SPORTS 3",
+  "backup": "vavoo_BEIN%20SPORTS%203|group:tr",
+  "poster": "https://raw.githubusercontent.com/qwertyuiop8899/logo/main/generated-covers-world/portrait/bein-sports-3.jpg"
+ },
+ {
+  "name": "beIN SPORTS 4",
+  "backup": "vavoo_BEIN%20SPORTS%204|group:tr",
+  "poster": "https://raw.githubusercontent.com/qwertyuiop8899/logo/main/generated-covers-world/portrait/bein-sports-4.jpg"
+ },
+ {
+  "name": "beIN SPORTS 5",
+  "backup": "vavoo_BEIN%20SPORTS%205|group:tr",
+  "poster": "https://raw.githubusercontent.com/qwertyuiop8899/logo/main/generated-covers-world/portrait/bein-sports-5.jpg"
+ },
+ {
+  "name": "beIN SPORTS HABER",
+  "backup": "vavoo_BEIN%20SPORTS%20HABER|group:tr",
+  "poster": "https://raw.githubusercontent.com/qwertyuiop8899/logo/main/generated-covers-world/portrait/bein-sports-haber.jpg"
+ },
+ {
+  "name": "beIN SPORTS MAX 1",
+  "backup": "vavoo_BEIN%20SPORTS%20MAX%201|group:tr",
+  "poster": "https://raw.githubusercontent.com/qwertyuiop8899/logo/main/generated-covers-world/portrait/bein-sports-max-1.jpg"
+ },
+ {
+  "name": "beIN SPORTS MAX 2",
+  "backup": "vavoo_BEIN%20SPORTS%20MAX%202|group:tr",
+  "poster": "https://raw.githubusercontent.com/qwertyuiop8899/logo/main/generated-covers-world/portrait/bein-sports-max-2.jpg"
+ },
+ {
+  "name": "A SPOR",
+  "backup": "vavoo_A%20SPOR|group:tr",
+  "poster": "https://raw.githubusercontent.com/qwertyuiop8899/logo/main/generated-covers-world/portrait/a-spor.jpg"
+ },
+ {
+  "name": "beIN BOX OFFICE 1",
+  "backup": "vavoo_BEIN%20BOX%20OFFICE%201|group:tr",
+  "poster": "https://raw.githubusercontent.com/qwertyuiop8899/logo/main/generated-covers-world/portrait/bein-box-office-1.jpg"
+ },
+ {
+  "name": "beIN BOX OFFICE 2",
+  "backup": "vavoo_BEIN%20BOX%20OFFICE%202|group:tr",
+  "poster": "https://raw.githubusercontent.com/qwertyuiop8899/logo/main/generated-covers-world/portrait/bein-box-office-2.jpg"
+ },
+ {
+  "name": "beIN GURME",
+  "backup": "vavoo_BEIN%20GURME%20HD|group:tr",
+  "poster": "https://raw.githubusercontent.com/qwertyuiop8899/logo/main/generated-covers-world/portrait/bein-gurme-hd.jpg"
+ },
+ {
+  "name": "beIN IZ",
+  "backup": "vavoo_BEIN%20IZ|group:tr",
+  "poster": "https://raw.githubusercontent.com/qwertyuiop8899/logo/main/generated-covers-world/portrait/bein-iz.jpg"
+ },
+ {
+  "name": "beIN MOVIES ACTION",
+  "backup": "vavoo_BEIN%20MOVIES%20ACTION|group:tr",
+  "poster": "https://raw.githubusercontent.com/qwertyuiop8899/logo/main/generated-covers-world/portrait/bein-movies-action.jpg"
+ },
+ {
+  "name": "beIN MOVIES ACTION 2",
+  "backup": "vavoo_BEIN%20MOVIES%20ACTION%202|group:tr",
+  "poster": "https://raw.githubusercontent.com/qwertyuiop8899/logo/main/generated-covers-world/portrait/bein-movies-action-2.jpg"
+ },
+ {
+  "name": "beIN MOVIES PREMIERE",
+  "backup": "vavoo_BEIN%20MOVIES%20PREMIERE|group:tr",
+  "poster": "https://raw.githubusercontent.com/qwertyuiop8899/logo/main/generated-covers-world/portrait/bein-movies-premiere.jpg"
+ },
+ {
+  "name": "beIN MOVIES PREMIERE 2",
+  "backup": "vavoo_BEIN%20MOVIES%20PREMIERE%202|group:tr",
+  "poster": "https://raw.githubusercontent.com/qwertyuiop8899/logo/main/generated-covers-world/portrait/bein-movies-premiere-2.jpg"
+ },
+ {
+  "name": "beIN MOVIES STARS",
+  "backup": "vavoo_BEIN%20MOVIES%20STARS|group:tr",
+  "poster": "https://raw.githubusercontent.com/qwertyuiop8899/logo/main/generated-covers-world/portrait/bein-movies-stars.jpg"
+ },
+ {
+  "name": "beIN MOVIES TURK",
+  "backup": "vavoo_BEIN%20MOVIES%20TURK|group:tr",
+  "poster": "https://raw.githubusercontent.com/qwertyuiop8899/logo/main/generated-covers-world/portrait/bein-movies-turk.jpg"
+ },
+ {
+  "name": "beIN SERIES 1",
+  "backup": "vavoo_BEIN%20SERIES%201|group:tr",
+  "poster": "https://raw.githubusercontent.com/qwertyuiop8899/logo/main/generated-covers-world/portrait/series1.jpg"
+ },
+ {
+  "name": "beIN SERIES 2",
+  "backup": "vavoo_BEIN%20SERIES%202|group:tr",
+  "poster": "https://raw.githubusercontent.com/qwertyuiop8899/logo/main/generated-covers-world/portrait/series2.jpg"
+ },
+ {
+  "name": "beIN SERIES 3",
+  "backup": "vavoo_BEIN%20SERIES%203|group:tr",
+  "poster": "https://raw.githubusercontent.com/qwertyuiop8899/logo/main/generated-covers-world/portrait/bein.jpg"
+ },
+ {
+  "name": "beIN SERIES 4",
+  "backup": "vavoo_BEIN%20SERIES%204|group:tr",
+  "poster": "https://raw.githubusercontent.com/qwertyuiop8899/logo/main/generated-covers-world/portrait/bein.jpg"
+ },
+ {
+  "name": "beIN SERIES DRAMA",
+  "backup": "vavoo_BEIN%20SERIES%20DRAMA|group:tr",
+  "poster": "https://raw.githubusercontent.com/qwertyuiop8899/logo/main/generated-covers-world/portrait/bein-series-drama.jpg"
+ },
+ {
+  "name": "EKOL SPOR",
+  "backup": "vavoo_EKOL%20SPOR%20HD|group:tr",
+  "poster": "https://placehold.co/600x900/12052b/00FFD1.png?font=montserrat&text=EKOL%5CnSPOR%5CnHD"
+ },
+ {
+  "name": "EUROSPORT 1",
+  "backup": "vavoo_EUROSPORT%201|group:tr",
+  "poster": "https://raw.githubusercontent.com/qwertyuiop8899/logo/main/generated-covers-world/portrait/eurosport-1.jpg"
+ },
+ {
+  "name": "EUROSPORT 2",
+  "backup": "vavoo_EUROSPORT%202|group:tr",
+  "poster": "https://raw.githubusercontent.com/qwertyuiop8899/logo/main/generated-covers-world/portrait/eurosport-2.jpg"
+ },
+ {
+  "name": "EXXEN SPORTS 1",
+  "backup": "vavoo_EXXEN%20SPORTS%201|group:tr",
+  "poster": "https://raw.githubusercontent.com/qwertyuiop8899/logo/main/generated-covers-world/portrait/nsport.jpg"
+ },
+ {
+  "name": "EXXEN SPORTS 2",
+  "backup": "vavoo_EXXEN%20SPORTS%202|group:tr",
+  "poster": "https://raw.githubusercontent.com/qwertyuiop8899/logo/main/generated-covers-world/portrait/nsport.jpg"
+ },
+ {
+  "name": "EXXEN TV",
+  "backup": "vavoo_EXXEN%20TV|group:tr",
+  "poster": "https://placehold.co/600x900/12052b/00FFD1.png?font=montserrat&text=EXXEN%5CnTV"
+ },
+ {
+  "name": "FB TV",
+  "backup": "vavoo_FB%20TV|group:tr",
+  "poster": "https://placehold.co/600x900/12052b/00FFD1.png?font=montserrat&text=FB%5CnTV"
+ },
+ {
+  "name": "HT SPOR",
+  "backup": "vavoo_HT%20SPOR%20HD|group:tr",
+  "poster": "https://placehold.co/600x900/12052b/00FFD1.png?font=montserrat&text=HT%5CnSPOR%5CnHD",
+  "feed": "asp:direct-htspor"
+ },
+ {
+  "name": "NBA TV",
+  "backup": "vavoo_NBA%20TV|group:tr",
+  "poster": "https://raw.githubusercontent.com/qwertyuiop8899/logo/main/generated-covers-world/portrait/nba-tv.jpg"
+ },
+ {
+  "name": "S SPORT",
+  "backup": "vavoo_S%20SPORT|group:tr",
+  "poster": "https://raw.githubusercontent.com/qwertyuiop8899/logo/main/generated-covers-world/portrait/s-sport.jpg"
+ },
+ {
+  "name": "S SPORT 2",
+  "backup": "vavoo_S%20SPORT%202|group:tr",
+  "poster": "https://raw.githubusercontent.com/qwertyuiop8899/logo/main/generated-covers-world/portrait/s-sport-2.jpg"
+ },
+ {
+  "name": "SPOR SMART",
+  "backup": "vavoo_SPOR%20SMART|group:tr",
+  "poster": "https://raw.githubusercontent.com/qwertyuiop8899/logo/main/generated-covers-world/portrait/spor-smart.jpg"
+ },
+ {
+  "name": "SPOR SMART 2",
+  "backup": "vavoo_SPOR%20SMART%202|group:tr",
+  "poster": "https://raw.githubusercontent.com/qwertyuiop8899/logo/main/generated-covers-world/portrait/spor-smart-2.jpg"
+ },
+ {
+  "name": "SPORTS TV",
+  "backup": "vavoo_SPORTS%20TV|group:tr",
+  "poster": "https://raw.githubusercontent.com/qwertyuiop8899/logo/main/generated-covers-world/portrait/sports-tv.jpg"
+ },
+ {
+  "name": "TABII SPOR",
+  "backup": "vavoo_TABII%20SPOR|group:tr",
+  "poster": "https://raw.githubusercontent.com/qwertyuiop8899/logo/main/generated-covers-world/portrait/3-hd.jpg"
+ },
+ {
+  "name": "TABII SPOR 1",
+  "backup": "vavoo_TABII%20SPOR%201|group:tr",
+  "poster": "https://placehold.co/600x900/12052b/00FFD1.png?font=montserrat&text=TABII%5CnSPOR%5Cn1"
+ },
+ {
+  "name": "TABII SPOR 2",
+  "backup": "vavoo_TABII%20SPOR%202|group:tr",
+  "poster": "https://placehold.co/600x900/12052b/00FFD1.png?font=montserrat&text=TABII%5CnSPOR%5Cn2"
+ },
+ {
+  "name": "TABII SPOR 3",
+  "backup": "vavoo_TABII%20SPOR%203|group:tr",
+  "poster": "https://raw.githubusercontent.com/qwertyuiop8899/logo/main/generated-covers-world/portrait/3-hd.jpg"
+ },
+ {
+  "name": "TABII SPOR 4",
+  "backup": "vavoo_TABII%20SPOR%204|group:tr",
+  "poster": "https://placehold.co/600x900/12052b/00FFD1.png?font=montserrat&text=TABII%5CnSPOR%5Cn4"
+ },
+ {
+  "name": "TABII SPOR 5",
+  "backup": "vavoo_TABII%20SPOR%205|group:tr",
+  "poster": "https://placehold.co/600x900/12052b/00FFD1.png?font=montserrat&text=TABII%5CnSPOR%5Cn5"
+ },
+ {
+  "name": "TABII SPOR 6",
+  "backup": "vavoo_TABII%20SPOR%206|group:tr",
+  "poster": "https://placehold.co/600x900/12052b/00FFD1.png?font=montserrat&text=TABII%5CnSPOR%5Cn6"
+ },
+ {
+  "name": "TAY TV",
+  "backup": "vavoo_TAY%20TV|group:tr",
+  "poster": "https://raw.githubusercontent.com/qwertyuiop8899/logo/main/generated-covers-world/portrait/tay-tv.jpg"
+ },
+ {
+  "name": "TIVIBU SPOR",
+  "backup": "vavoo_TIVIBU%20SPOR|group:tr",
+  "poster": "https://placehold.co/600x900/12052b/00FFD1.png?font=montserrat&text=TIVIBU%5CnSPOR"
+ },
+ {
+  "name": "TIVIBU SPOR 1",
+  "backup": "vavoo_TIVIBU%20SPOR%201|group:tr",
+  "poster": "https://placehold.co/600x900/12052b/00FFD1.png?font=montserrat&text=TIVIBU%5CnSPOR%5Cn1"
+ },
+ {
+  "name": "TIVIBU SPOR 3",
+  "backup": "vavoo_TIVIBU%20SPOR%203|group:tr",
+  "poster": "https://placehold.co/600x900/12052b/00FFD1.png?font=montserrat&text=TIVIBU%5CnSPOR%5Cn3"
+ },
+ {
+  "name": "TIVIBU SPOR 4",
+  "backup": "vavoo_TIVIBU%20SPOR%204|group:tr",
+  "poster": "https://placehold.co/600x900/12052b/00FFD1.png?font=montserrat&text=TIVIBU%5CnSPOR%5Cn4"
+ },
+ {
+  "name": "TIVIBU SPOR 5",
+  "backup": "vavoo_TIVIBU%20SPOR%205%20HD|group:tr",
+  "poster": "https://placehold.co/600x900/12052b/00FFD1.png?font=montserrat&text=TIVIBU%5CnSPOR%5Cn5%5CnHD"
+ },
+ {
+  "name": "TIVIBU SPOR 2",
+  "backup": "vavoo_TIVIBUSPOR%202%20HD|group:tr",
+  "poster": "https://placehold.co/600x900/12052b/00FFD1.png?font=montserrat&text=TIVIBUSPOR%5Cn2%5CnHD"
+ },
+ {
+  "name": "TJK TV",
+  "backup": "vavoo_TJK%20TV|group:tr",
+  "poster": "https://raw.githubusercontent.com/qwertyuiop8899/logo/main/generated-covers-world/portrait/tjk-tv.jpg",
+  "feed": "asp:direct-tjktv"
+ },
+ {
+  "name": "TRT SPOR",
+  "backup": "vavoo_TRT%20SPOR|group:tr",
+  "poster": "https://raw.githubusercontent.com/qwertyuiop8899/logo/main/generated-covers-world/portrait/trt-spor.jpg",
+  "feed": "asp:direct-trtspor"
+ },
+ {
+  "name": "TRT SPOR Yıldız",
+  "backup": "vavoo_TRT%20SPOR%20YILDIZ|group:tr",
+  "poster": "https://raw.githubusercontent.com/qwertyuiop8899/logo/main/generated-covers-world/portrait/trt-spor-yildiz.jpg",
+  "feed": "asp:direct-trtspor2"
+ },
+ {
+  "name": "TV 8.5",
+  "backup": "vavoo_TV%208.5%20HD|group:tr",
+  "poster": "https://raw.githubusercontent.com/qwertyuiop8899/logo/main/generated-covers-world/portrait/tv-8-5.jpg"
+ }
+];
+const sportRows=groups.filter(x=>x.name!=='EXXEN TV'&&(!x.name.startsWith('beIN')||x.name.startsWith('beIN SPORTS')));
+const shelves=new Map([
+ ['live-sports',['Spor • Tüm kaynaklar',sportRows.sort((a,b)=>Number(!!b.feed)-Number(!!a.feed))]],
+ ['live-bein',['beIN • TvVoo',groups.filter(x=>x.name.startsWith('beIN'))]],
+ ['live-direct',['Doğrudan • Tüm yayınlar',direct.map(c=>({name:c.name,feed:c.id,poster:c.poster,backup:c.backup}))]]
+]);
+const unified=new Map();
+for(const [key,[name,list]] of shelves){
+ const menu={...dsMenu,id:key,name};
+ manifest.catalogs.push(menu);
+ tvvoo.catalogs.push(menu);
+ for(const row of list){
+  row.key=row.feed?'direct-'+row.feed.slice('asp:direct-'.length):namesKey(row.name);
+  if(row.feed)row.name=byId.get(row.feed).name;
+  unified.set(row.key,row);
+ }
+}
+function liveMeta(row,alt){
+ const id=(alt?'vavoo_live_':'asp:live:')+row.key;
+ return {id,name:row.name,type:'tv',...(row.poster?{poster:row.poster}:{})};
+}
+
 function dsMeta(d,alt){
  const c=byId.get(d.feed);
  return {type:'tv',id:(alt?'vavoo_ds_':'asp:ds:')+d.slug,name:d.name+(d.trial?' • Deneme':''),...(c?.poster?{poster:c.poster}:{})};
@@ -863,20 +1174,35 @@ async function together(c,remote,d,env){
 async function combinedRoute(path,env){
  const alt=path.startsWith('/tvvoo/');
  const p=alt?path.slice(6):path;
+ const shelf=p.match(/^\/catalog\/tv\/(live-sports|live-bein|live-direct)(?:\/([^/]+))?\.json$/);
+ if(shelf){
+  const params=new URLSearchParams(shelf[2]||'');
+  const q=namesKey(params.get('search')||'');
+  return json({metas:shelves.get(shelf[1])[1].filter(x=>namesKey(x.name).includes(q)).slice(Math.max(0,Number(params.get('skip'))||0)).map(x=>liveMeta(x,alt))});
+ }
  const cat=p.match(/^\/catalog\/tv\/dsmart-go(?:\/([^/]+))?\.json$/);
  if(cat){
   const pars=new URLSearchParams(cat[1]||'');
   const q=namesKey(pars.get('search')||'');
-  return json({metas:listings.filter(d=>namesKey(d.name).includes(q)).slice(Math.max(0,Number(pars.get('skip'))||0)).map(d=>dsMeta(d,alt))});
+  return json({metas:listings.filter(d=>d.slug!=='sinema-tv-2'&&namesKey(d.name).includes(q)).slice(Math.max(0,Number(pars.get('skip'))||0)).map(d=>dsMeta(d,alt))});
  }
  const m=p.match(/^\/(stream|meta)\/tv\/([^/]+)\.json$/);
  if(!m)return null;
  let id;
  try{id=decodeURIComponent(m[2])}catch{return json({error:'Invalid ID'},400)}
+ const prefix=alt?'vavoo_live_':'asp:live:';
+ if(id.startsWith(prefix)){
+  const row=unified.get(id.slice(prefix.length));
+  if(!row)return json({error:'Not found'},404);
+  if(m[1]==='meta')return json({meta:{...liveMeta(row,alt),videos:[{id,title:row.name}]}});
+  if(!row.feed)return external('/stream/tv/'+encodeURIComponent(row.backup)+'.json');
+  return together(byId.get(row.feed),row.backup,dsByKey.get(row.feed),env);
+ }
  if(id.startsWith(alt?'vavoo_ds_':'asp:ds:')){
   const d=dsByKey.get(id.slice(alt?9:7));
   if(!d)return m[1]==='stream'?json({streams:[]}):json({error:'Not found'},404);
   if(m[1]==='meta')return json({meta:{...dsMeta(d,alt),videos:[{id,title:d.name}]}});
+  if(!d.feed&&d.backup&&!publishers[d.slug])return external('/stream/tv/'+encodeURIComponent(d.backup)+'.json');
   return together(byId.get(d.feed),d.backup,d,env);
  }
  if(m[1]!=='stream')return null;
