@@ -1,1 +1,28 @@
-[]
+[
+  {
+    "id": "nasa",
+    "name": "NASA Live",
+    "homepage": "https://www.nasa.gov/live/",
+    "rightsEvidence": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "approved": false,
+    "notes": "Official event listings; individual stream rights and URLs pending."
+  },
+  {
+    "id": "iptv-org",
+    "name": "IPTV-ORG",
+    "homepage": "https://github.com/iptv-org/iptv",
+    "approved": false
+  },
+  {
+    "id": "free-tv",
+    "name": "Free-TV",
+    "homepage": "https://github.com/Free-TV/IPTV",
+    "approved": false
+  },
+  {
+    "id": "tvvoo",
+    "name": "TvVoo",
+    "homepage": "https://tvvoo.stremio-italia.eu/",
+    "approved": false
+  }
+]
