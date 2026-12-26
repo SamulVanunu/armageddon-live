@@ -612,12 +612,18 @@
     "name": "Haberturk TV",
     "sources": [
       {
+        "provider": "Yayıncı • Daion",
+        "url": "https://ciner.daioncdn.net/haberturktv/haberturktv.m3u8?app=c98ab0b0-50cc-495b-bb37-778e91f5ff5b&ce=3",
+        "height": 480
+      },
+      {
         "provider": "IPTV-org",
         "url": "https://tv.ensonhaber.com/haberturk/haberturk.m3u8",
         "height": 1080
       }
     ],
-    "poster": "https://i.imgur.com/6Tw3rUp.png"
+    "poster": "https://i.imgur.com/6Tw3rUp.png",
+    "backup": "vavoo_HABERTURK|group:tr"
   },
   {
     "id": "asp:direct-halktv",
@@ -1025,6 +1031,11 @@
     "name": "Show TV",
     "sources": [
       {
+        "provider": "Yayıncı • Daion",
+        "url": "https://ciner.daioncdn.net/showtv/showtv.m3u8?ce=3&app=4bc856ef-4c68-4a94-bc87-37dfaaa66558",
+        "height": 480
+      },
+      {
         "provider": "IPTV-org",
         "url": "https://rmtftbjlne.turknet.ercdn.net/bpeytmnqyp/showtv/showtv_1080p.m3u8",
         "height": 1080
@@ -1280,6 +1291,11 @@
     "name": "Kanal D",
     "sources": [
       {
+        "provider": "Yayıncı • Daion",
+        "url": "https://demiroren.daioncdn.net/kanald/kanald.m3u8?app=kanald_web&ce=3",
+        "height": 480
+      },
+      {
         "url": "https://kdlive.duhnet.tv/S2/HLS_LIVE/kanalddainp/playlist.m3u8",
         "provider": "Yayıncı",
         "height": 240
@@ -1506,5 +1522,29 @@
         "artidijital_sat7turk"
       ]
     ]
+  },
+  {
+    "name": "TV8",
+    "id": "asp:direct-tv8",
+    "sources": [
+      {
+        "provider": "Yayıncı • Daion",
+        "url": "https://tv8.daioncdn.net/tv8/tv8.m3u8?app=7ddc255a-ef47-4e81-ab14-c0e5f2949788&ce=3",
+        "height": 480
+      }
+    ],
+    "backup": "vavoo_TV%208|group:tr"
+  },
+  {
+    "name": "Teve2",
+    "id": "asp:direct-teve2",
+    "sources": [
+      {
+        "provider": "Yayıncı • Daion",
+        "url": "https://demiroren.daioncdn.net/teve2/teve2.m3u8?ce=3&app=6aab838a-437e-4a1b-bbd0-e30f79cdbbbd",
+        "height": 480
+      }
+    ],
+    "backup": "vavoo_TEVE%202|group:tr"
   }
 ]
