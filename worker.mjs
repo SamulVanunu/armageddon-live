@@ -1,7 +1,7 @@
 import channels from './data/channels.json';
 import direct from './data/direct-tr.json';
 const approved=channels.filter(c=>c.approved===true&&typeof c.rightsEvidence==='string'&&c.rightsEvidence.startsWith('https://')&&/^asp:[a-z0-9-]+$/.test(c.id));
-const manifest={id:'io.armageddon.live',version:'0.7.0',name:'ARMAGEDDON LIVE',description:'Türkiye • Doğrudan yayınlar ve TvVoo',resources:['catalog','meta','stream'],types:['tv'],idPrefixes:['asp:'],catalogs:[{type:'tv',id:'asp-live',name:'ARMAGEDDON LIVE'},{type:'tv',id:'asp-direct',name:'Türkiye • Doğrudan',extra:[{name:'search'},{name:'skip'}]}]};
+const manifest={id:'io.armageddon.live',version:'0.8.0',name:'ARMAGEDDON LIVE',description:'Türkiye • Doğrudan yayınlar ve TvVoo',resources:['catalog','meta','stream'],types:['tv'],idPrefixes:['asp:'],catalogs:[{type:'tv',id:'asp-live',name:'ARMAGEDDON LIVE'},{type:'tv',id:'asp-direct',name:'Türkiye • Doğrudan',extra:[{name:'search'},{name:'skip'}]}]};
 const meta=c=>({id:c.id,type:'tv',name:c.name,...(c.poster?{poster:c.poster}:{})});
 function json(body,status=200){return new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json','Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'GET, OPTIONS','Access-Control-Allow-Headers':'Content-Type','Cache-Control':'no-store'}});}
 
@@ -9,7 +9,7 @@ function json(body,status=200){return new Response(JSON.stringify(body),{status,
 const origin='https://tvvoo.stremio-italia.eu';
 const regions='tr it uk fr de pt es al nl ar bk ru ro pl bg'.split(' ');
 const names=['Türkiye','İtalya','Birleşik Krallık','Fransa','Almanya','Portekiz','İspanya','Arnavutluk','Hollanda','Arapça','Balkanlar','Rusya','Romanya','Polonya','Bulgaristan'];
-const tvvoo={id:'io.armageddon.live.tvvoo',name:'ARMAGEDDON LIVE • TvVoo',version:'1.2.0',
+const tvvoo={id:'io.armageddon.live.tvvoo',name:'ARMAGEDDON LIVE • TvVoo',version:'1.3.0',
  description:'TvVoo üzerinden canlı TV',types:['tv'],idPrefixes:['vavoo_'],resources:['catalog','meta','stream'],
  catalogs:regions.map((code,i)=>({type:'tv',id:'vavoo_tv_'+code,name:'TvVoo • '+names[i],extra:[{name:'search'},{name:'skip'}]}))};
 function external(path){
@@ -674,6 +674,129 @@ const listings=[
   "name": "Kanal D",
   "feed": "asp:direct-kanald",
   "backup": "vavoo_KANAL%20D|group:tr"
+ },
+ {
+  "slug": "bbc-first",
+  "number": "1314412",
+  "name": "BBC FIRST (NL)",
+  "backup": "vavoo_BBC%20FIRST|group:nl",
+  "trial": true
+ },
+ {
+  "slug": "rt-international",
+  "number": "1029235",
+  "name": "RT International",
+  "feed": "asp:direct-rt-international"
+ },
+ {
+  "slug": "gzt-tv",
+  "number": "1029208",
+  "name": "GZT TV",
+  "feed": "asp:direct-gzt-tv"
+ },
+ {
+  "slug": "cgtn-documentary",
+  "number": "1029199",
+  "name": "CGTN Documentary",
+  "feed": "asp:direct-cgtn-documentary"
+ },
+ {
+  "slug": "on6-tv",
+  "number": "394509",
+  "name": "ON6 TV",
+  "backup": "vavoo_ON%206|group:tr",
+  "trial": true
+ },
+ {
+  "slug": "moonbug",
+  "number": "246249",
+  "name": "Moonbug (AR)",
+  "backup": "vavoo_MOONBUG|group:ar",
+  "trial": true
+ },
+ {
+  "slug": "sinema-tv-2",
+  "number": "246225",
+  "name": "Sinema TV 2",
+  "backup": "vavoo_4K%20TR%3A%20S%20NEMA%20TV%202%20HD|group:tr",
+  "trial": true
+ },
+ {
+  "slug": "sinema-tv-1002",
+  "number": "246219",
+  "name": "Sinema TV 1002",
+  "backup": "vavoo_4K%20TR%3A%20S%20NEMA%201002%20HD|group:tr",
+  "trial": true
+ },
+ {
+  "slug": "sinema-tv-1001",
+  "number": "246216",
+  "name": "Sinema TV 1001",
+  "backup": "vavoo_4K%20TR%3A%20S%20NEMA%20TV%201001%20HD|group:tr",
+  "trial": true
+ },
+ {
+  "slug": "sinema-tv-comedy",
+  "number": "246210",
+  "name": "Sinema TV Comedy",
+  "backup": "vavoo_4K%20TR%3A%20S%20NEMA%20KOMED%20HD|group:tr",
+  "trial": true
+ },
+ {
+  "slug": "sinema-tv-aile-2",
+  "number": "246207",
+  "name": "Sinema TV Aile 2",
+  "backup": "vavoo_4K%20TR%3A%20S%20NEMA%20A%20LE%202%20HD|group:tr",
+  "trial": true
+ },
+ {
+  "slug": "sinema-tv-aile",
+  "number": "246204",
+  "name": "Sinema TV Aile",
+  "backup": "vavoo_4K%20TR%3A%20S%20NEMA%20A%20LE%20HD|group:tr",
+  "trial": true
+ },
+ {
+  "slug": "sinema-tv-aksiyon",
+  "number": "246201",
+  "name": "Sinema TV Aksiyon",
+  "backup": "vavoo_4K%20TR%3A%20S%20NEMA%20TV%20AKS%20YON%20HD|group:tr",
+  "trial": true
+ },
+ {
+  "slug": "sinema-tv-aksiyon-2",
+  "number": "246198",
+  "name": "Sinema TV Aksiyon 2",
+  "backup": "vavoo_4K%20TR%3A%20S%20NEMA%20AKS%20YON%202%20HD|group:tr",
+  "trial": true
+ },
+ {
+  "slug": "sinema-tv",
+  "number": "246195",
+  "name": "Sinema TV",
+  "backup": "vavoo_4K%20TR%3A%20S%20NEMA%20TV%20HD|group:tr",
+  "trial": true
+ },
+ {
+  "slug": "nhk-ingilizce",
+  "number": "246153",
+  "name": "NHK (İngilizce) (UK)",
+  "backup": "vavoo_NHK%20WORLD%20HD|group:uk",
+  "trial": true
+ },
+ {
+  "slug": "cnn-international",
+  "number": "245973",
+  "name": "CNN International (UK)",
+  "backup": "vavoo_CNN|group:uk",
+  "trial": true
+ },
+ {
+  "slug": "bbc-world-news",
+  "number": "245970",
+  "name": "BBC World News (UK)",
+  "backup": "vavoo_BBC%20WORLD%20NEWS|group:uk",
+  "trial": true
  }
 ];
 
@@ -710,7 +833,7 @@ for(const d of listings){
 }
 function dsMeta(d,alt){
  const c=byId.get(d.feed);
- return {type:'tv',id:(alt?'vavoo_ds_':'asp:ds:')+d.slug,name:d.name,...(c?.poster?{poster:c.poster}:{})};
+ return {type:'tv',id:(alt?'vavoo_ds_':'asp:ds:')+d.slug,name:d.name+(d.trial?' • Deneme':''),...(c?.poster?{poster:c.poster}:{})};
 }
 async function together(c,remote,d,env){
  const streams=[];
