@@ -65,7 +65,7 @@ async function readPart(url,limit,info=null,depth=0){
   info.url=next.href;
   return readPart(next.href,limit,info,depth+1);
  }
- if(!r.ok||!r.body){await r.body?.cancel();throw Error('unavailable')}
+ if(!r.ok||!r.body){await r.body?.cancel();throw Error('http-'+r.status)}
  const reader=r.body.getReader(), out=new Uint8Array(limit);
  let n=0;
  try{while(n<limit){
@@ -75,26 +75,28 @@ async function readPart(url,limit,info=null,depth=0){
  return out.subarray(0,n);
 }
 const decode=b=>new TextDecoder().decode(b);
-async function plays(url){
+async function plays(url,report={}){
+ const fail=why=>{report.reason=why;return false};
  try{
   const host=new URL(url).hostname;
   for(let step=0;step<4;step++){
+   report.step=step+1;
    const info={host,url};
    const b=await readPart(url,host.endsWith('.medya.trt.com.tr')&&url.includes('m3u8')?1600000:65536,info);
    url=info.url;
    if(b.length>4096&&[0,188,376,564,752].every(i=>b[i]===71))return true;
    if(b.length>4096&&['styp','moof'].includes(decode(b.slice(4,8))))return true;
    const body=decode(b).trim();
-   if(!body.startsWith('#EXTM3U'))return false;
+   if(!body.startsWith('#EXTM3U'))return fail('unexpected-content');
    const lines=body.split(/\r?\n/).map(x=>x.trim()).filter(x=>x&&!x.startsWith('#'));
    const link=body.includes('#EXTINF:')?lines.at(-2)||lines[0]:lines[0];
-   if(!link)return false;
+   if(!link)return fail('empty-playlist');
    const next=new URL(link,url);
-   if(!allowed(next,host))return false;
+   if(!allowed(next,host))return fail('unapproved-host');
    url=next.href;
   }
- }catch{}
- return false;
+ }catch(e){return fail(/^(http-\d+|redirect)$/.test(e.message)?e.message:['TimeoutError','AbortError'].includes(e.name)?'timeout':'network')}
+ return fail('playlist-depth');
 }
 async function discover(c){
  if(!c.page)return [];
@@ -111,12 +113,13 @@ async function inspect(c,old={}){
  for(const url of found)if(!sources.some(x=>x.url===url))sources.push({url,provider:'Yayıncı',auto:true});
  const tested=[];
  for(const s of sources.slice(0,5)){
-  const ok=await plays(s.url);
+  const check={};
+  const ok=await plays(s.url,check);
   const last=old.sources?.find(x=>x.url===s.url);
   if(!ok&&s.auto&&!last)continue;
   const failures=ok?0:Math.min(3,(last?.failures||0)+1);
   if(s.auto&&failures===3&&!found.includes(s.url))continue;
-  tested.push({...s,failures});
+  tested.push({...s,failures,check});
  }
  tested.sort((a,b)=>a.failures-b.failures||Number(found.includes(b.url))-Number(found.includes(a.url)));
  return {time:Date.now(),sources:tested};
@@ -132,8 +135,13 @@ async function tvCheck(id){
   if(!res.ok){await res.body?.cancel();return ['http-'+res.status,0]}
   const links=(await res.json()).streams.filter(s=>/^https?:\/\//i.test(s.url));
   const candidates=links.filter(s=>s.url.startsWith(origin+'/live/manifest.m3u8?')||s.url.startsWith('https://vavoo.to/live2/'));
-  for(const s of candidates.slice(0,2))if(await plays(s.url))return ['media',links.length];
-  return [links.length?'links-only':'empty',links.length];
+  const reasons=[];
+  for(const s of candidates.slice(0,2)){
+   const check={};
+   if(await plays(s.url,check))return ['media',links.length];
+   reasons.push(check.step+'-'+check.reason);
+  }
+  return [links.length?'links-only:'+(reasons.join(',')||'no-supported-url'):'empty',links.length];
  }catch{return ['error',0]}
 }
 async function scanRegion(db,r){
@@ -166,7 +174,7 @@ async function scanRegion(db,r){
   const [result,links]=await tvCheck(id);
   q("UPDATE tv SET t=?,result=?,links=?,success=CASE WHEN ?='media' THEN ? ELSE success END WHERE id=?",Date.now(),result,links,result,Date.now(),id);
  }));
- const stats=q("SELECT count(*) total,count(result) checked,count(CASE WHEN result='media' THEN 1 END) media,count(CASE WHEN result='links-only' THEN 1 END) linksOnly,min(t) oldest FROM tv")[0];
+ const stats=q("SELECT count(*) total,count(result) checked,count(CASE WHEN result='media' THEN 1 END) media,count(CASE WHEN result LIKE 'links-only%' THEN 1 END) linksOnly,min(t) oldest FROM tv")[0];
  await db.put('summary',{region:r,sync,error,batch,updated:Date.now(),...stats});
 }
 export class Monitor {
@@ -1357,7 +1365,7 @@ export default {
   const state=await snapshot(env);
   return json({updated:state.updated||null,channels:direct.map(c=>{
    const r=state.rows[c.id];
-   return {id:c.id,name:c.name,checkedAt:r?.time||null,healthy:r?r.sources.some(s=>s.failures===0):null,backup:!!c.backup};
+   return {id:c.id,name:c.name,checkedAt:r?.time||null,checks:r?.sources.map(s=>({provider:s.provider,failures:s.failures,...s.check})),healthy:r?r.sources.some(s=>s.failures===0):null,backup:!!c.backup};
   })});
  }
  if(path==='/'||path==='/health'){
