@@ -933,6 +933,11 @@
         "provider": "IPTV-org",
         "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/minikago_cocuk/minikago_cocuk.m3u8",
         "height": 720
+      },
+      {
+        "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/minikago_cocuk/minikago_cocuk_720p.m3u8",
+        "height": 720,
+        "provider": "Yedek • 720p"
       }
     ],
     "poster": "https://i.imgur.com/VCywMTv.png",
@@ -1276,6 +1281,11 @@
         "provider": "Maviing",
         "url": "https://tele1-live.ercdn.net/tele1/tele1_1080p.m3u8",
         "height": 1080
+      },
+      {
+        "url": "https://tele1-live.ercdn.net/tele1/tele1_720p.m3u8",
+        "height": 720,
+        "provider": "Yedek • 720p"
       }
     ],
     "poster": "https://i.ibb.co/4ntLXmKw/N5-EVE5b0-SFu6-Uwcg-AJVxxw.webp ",
