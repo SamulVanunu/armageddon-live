@@ -7,6 +7,11 @@
         "provider": "IPTV-org",
         "url": "https://tv-trt1.medya.trt.com.tr/master.m3u8",
         "height": 360
+      },
+      {
+        "url": "https://tv-trt1.medya.trt.com.tr/master_720.m3u8",
+        "height": 720,
+        "provider": "Yedek • 720p"
       }
     ],
     "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/TRT_1_logo_%282021-%29.svg/960px-TRT_1_logo_%282021-%29.svg.png",
@@ -20,6 +25,11 @@
         "provider": "IPTV-org",
         "url": "https://tv-trt2.medya.trt.com.tr/master.m3u8",
         "height": 720
+      },
+      {
+        "url": "https://tv-trt2.medya.trt.com.tr/master_720.m3u8",
+        "height": 720,
+        "provider": "Yedek • 720p"
       }
     ],
     "poster": "https://i.imgur.com/iOCQdyD.png",
@@ -45,6 +55,11 @@
         "provider": "IPTV-org",
         "url": "https://tv-trtavaz.medya.trt.com.tr/master.m3u8",
         "height": 720
+      },
+      {
+        "url": "https://tv-trtavaz.medya.trt.com.tr/master_720.m3u8",
+        "height": 720,
+        "provider": "Yedek • 720p"
       }
     ],
     "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/TRT_Avaz_logo.svg/960px-TRT_Avaz_logo.svg.png",
@@ -58,6 +73,11 @@
         "provider": "IPTV-org",
         "url": "https://tv-trtbelgesel.medya.trt.com.tr/master.m3u8",
         "height": 360
+      },
+      {
+        "url": "https://tv-trtbelgesel.medya.trt.com.tr/master_720.m3u8",
+        "height": 720,
+        "provider": "Yedek • 720p"
       }
     ],
     "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/TRT_Belgesel_logo_%282019-%29.svg/960px-TRT_Belgesel_logo_%282019-%29.svg.png",
@@ -141,6 +161,11 @@
         "provider": "IPTV-org",
         "url": "https://tv-trtmuzik.medya.trt.com.tr/master.m3u8",
         "height": 720
+      },
+      {
+        "url": "https://tv-trtmuzik.medya.trt.com.tr/master_720.m3u8",
+        "height": 720,
+        "provider": "Yedek • 720p"
       }
     ],
     "poster": "https://i.imgur.com/JgUzRH8.png",
@@ -159,6 +184,11 @@
         "provider": "Yayıncı • 720p",
         "url": "https://tv-trtspor1.medya.trt.com.tr/master_720.m3u8",
         "height": 720
+      },
+      {
+        "url": "https://tv-trtspor1.medya.trt.com.tr/master_480.m3u8",
+        "height": 480,
+        "provider": "Yedek • 480p"
       }
     ],
     "poster": "https://i.imgur.com/6tv0zxh.png",
@@ -177,6 +207,11 @@
         "provider": "Yayıncı • 720p",
         "url": "https://tv-trtspor2.medya.trt.com.tr/master_720.m3u8",
         "height": 720
+      },
+      {
+        "url": "https://tv-trtspor2.medya.trt.com.tr/master_480.m3u8",
+        "height": 480,
+        "provider": "Yedek • 480p"
       }
     ],
     "poster": "https://i.imgur.com/ysKteM8.png",
@@ -319,6 +354,11 @@
         "provider": "IPTV-org",
         "url": "https://live.al-zahratv.com/live/playlist.m3u8",
         "height": 720
+      },
+      {
+        "url": "https://ak.imamhussein.live/alzahratvlive/alzahra.smil/alzahrapublish/alzahra_720p/chunks.m3u8",
+        "height": 720,
+        "provider": "Yedek • 720p"
       }
     ],
     "poster": "https://i.imgur.com/QEHKGnG.png"
@@ -343,6 +383,11 @@
         "provider": "IPTV-org",
         "url": "https://edge.taksimbilisim.com/altastv/bant1/playlist.m3u8",
         "height": 720
+      },
+      {
+        "url": "https://edge2.taksimbilisim.com:443/altastv/bant1/chunks.m3u8",
+        "height": 720,
+        "provider": "Yedek • 720p"
       }
     ],
     "poster": "https://i.imgur.com/XaJ7fp6.png",
@@ -601,6 +646,11 @@
         "provider": "IPTV-org",
         "url": "https://edge.taksimbilisim.com/ftvturk/bant1/playlist.m3u8",
         "height": 1080
+      },
+      {
+        "url": "https://edge2.taksimbilisim.com:443/ftvturk/bant1/chunks.m3u8",
+        "height": 1080,
+        "provider": "Yedek • 1080p"
       }
     ],
     "poster": "https://i.imgur.com/ZbUSlOC.png"
@@ -703,6 +753,11 @@
         "provider": "IPTV-org",
         "url": "https://kanal7-live.daioncdn.net/kanal7/kanal7.m3u8",
         "height": 1080
+      },
+      {
+        "url": "https://kanal7-live.daioncdn.net/kanal7/kanal7_720p.m3u8",
+        "height": 720,
+        "provider": "Yedek • 720p"
       }
     ],
     "poster": "https://i.imgur.com/0gq9xOm.png",
@@ -772,6 +827,11 @@
         "provider": "IPTV-org",
         "url": "https://edge.taksimbilisim.com/kocaelitv/bant1/playlist.m3u8",
         "height": 1080
+      },
+      {
+        "url": "https://edge2.taksimbilisim.com:443/kocaelitv/bant1/chunks.m3u8",
+        "height": 1080,
+        "provider": "Yedek • 1080p"
       }
     ],
     "poster": "https://i.imgur.com/LeTP4zq.png",
@@ -785,6 +845,11 @@
         "provider": "IPTV-org",
         "url": "https://lbl.netmedya.net/hls/lalegultv.m3u8",
         "height": 720
+      },
+      {
+        "url": "https://live27.netmedya.net/hls/lalegultv_hi.m3u8",
+        "height": 720,
+        "provider": "Yedek • 720p"
       }
     ],
     "poster": "https://i.imgur.com/wwCysFs.png"
@@ -797,6 +862,11 @@
         "provider": "IPTV-org",
         "url": "https://edge.taksimbilisim.com/linetv/bant1/playlist.m3u8",
         "height": 720
+      },
+      {
+        "url": "https://edge2.taksimbilisim.com:443/linetv/bant1/chunks.m3u8",
+        "height": 720,
+        "provider": "Yedek • 720p"
       }
     ],
     "poster": "https://i.imgur.com/6GNp7f8.png",
@@ -1050,6 +1120,11 @@
         "provider": "IPTV-org",
         "url": "https://rmtftbjlne.turknet.ercdn.net/bpeytmnqyp/showtv/showtv_1080p.m3u8",
         "height": 1080
+      },
+      {
+        "url": "https://ciner.daioncdn.net/showtv/showtv_720p.m3u8?ce=3&app=4bc856ef-4c68-4a94-bc87-37dfaaa66558",
+        "height": 720,
+        "provider": "Yedek • 720p"
       }
     ],
     "poster": "https://i.imgur.com/1l7SCCu.png",
@@ -1178,6 +1253,11 @@
         "provider": "IPTV-org",
         "url": "https://edge.taksimbilisim.com/tv52/bant1/playlist.m3u8",
         "height": 720
+      },
+      {
+        "url": "https://edge2.taksimbilisim.com:443/tv52/bant1/chunks.m3u8",
+        "height": 720,
+        "provider": "Yedek • 720p"
       }
     ],
     "poster": "https://i.imgur.com/k4R5CzO.png",
@@ -1542,6 +1622,11 @@
         "provider": "Yayıncı • Daion",
         "url": "https://tv8.daioncdn.net/tv8/tv8.m3u8?app=7ddc255a-ef47-4e81-ab14-c0e5f2949788&ce=3",
         "height": 480
+      },
+      {
+        "url": "https://tv8.daioncdn.net/tv8/tv8_720p.m3u8?app=7ddc255a-ef47-4e81-ab14-c0e5f2949788&ce=3",
+        "height": 720,
+        "provider": "Yedek • 720p"
       }
     ],
     "backup": "vavoo_TV%208|group:tr"
@@ -1554,6 +1639,11 @@
         "provider": "Yayıncı • Daion",
         "url": "https://demiroren.daioncdn.net/teve2/teve2.m3u8?ce=3&app=6aab838a-437e-4a1b-bbd0-e30f79cdbbbd",
         "height": 480
+      },
+      {
+        "url": "https://demiroren.daioncdn.net/teve2/teve2_720p.m3u8?ce=3&app=6aab838a-437e-4a1b-bbd0-e30f79cdbbbd",
+        "height": 720,
+        "provider": "Yedek • 720p"
       }
     ],
     "backup": "vavoo_TEVE%202|group:tr"
@@ -1636,6 +1726,11 @@
         "provider": "Yayıncı • 720p",
         "url": "https://tjktv-live.tjk.org/tjktv_720p.m3u8",
         "height": 720
+      },
+      {
+        "url": "https://tjktv-live.tjk.org/tjktv_480p.m3u8",
+        "height": 486,
+        "provider": "Yedek • 486p"
       }
     ],
     "backup": "vavoo_TJK%20TV|group:tr"
@@ -1648,6 +1743,11 @@
         "provider": "Yayıncı • 1080p",
         "url": "https://ciner.daioncdn.net/ht-spor/ht-spor.m3u8?app=web",
         "height": 1080
+      },
+      {
+        "url": "https://ciner.daioncdn.net/ht-spor/ht-spor_720p.m3u8?app=web",
+        "height": 720,
+        "provider": "Yedek • 720p"
       }
     ],
     "backup": "vavoo_HT%20SPOR%20HD|group:tr"
@@ -1660,6 +1760,11 @@
         "provider": "Yayıncı • 720p",
         "url": "https://www.bloomberg.com/media-manifest/streams/eu.m3u8",
         "height": 720
+      },
+      {
+        "url": "https://liveprodeuwest.akamaized.net/eu1/Channel-EUTVqvs-AWS-ireland-2/Source-EUTVqvs-10000-1-sknn1p-BP-HD-4-KZVY3t6YToC2_live.m3u8",
+        "height": 720,
+        "provider": "Yedek • 720p"
       }
     ]
   },
