@@ -310,5 +310,26 @@
     "fetchApproved": false,
     "notes": "Official TRT department describes distribution platform partnerships; carriage and technical access terms pending.",
     "checkedDate": "2026-12-26"
+  },
+  {
+    "id": "canalplus-distribution",
+    "name": "CANAL+ DISTRIBUTION (formerly THEMA)",
+    "homepage": "https://www.canalplusdistribution.com/about/",
+    "category": "distribution-partner",
+    "approved": false,
+    "fetchApproved": false,
+    "notes": "Official distribution portfolio across 80+ countries; 2020 Turkish bouquet included TV8 Int, Kanal7 Avrupa, Kanal D Drama, Show Türk, Show Max. Current bouquet and carriage terms require confirmation; regional editions and independence from other CANAL+ businesses not established.",
+    "checkedDate": "2026-12-27",
+    "evidenceUrl": "https://www.canalplusdistribution.com/news/154-le-bouquet-turk-freebox.html"
+  },
+  {
+    "id": "france24-distribution",
+    "name": "France 24 Distribution",
+    "homepage": "https://howtowatch.france24.com/en/country/turkey/",
+    "category": "broadcaster-distribution",
+    "approved": false,
+    "fetchApproved": false,
+    "notes": "Official Turkish reception directory lists English France 24 on Türksat cable, Turkcell TV+ IPTV and Digiturk satellite. Distinct reception platforms are not proof of independently sourced streams or redistribution rights. App feed, exact edition/EPG and access conditions pending.",
+    "checkedDate": "2026-12-27"
   }
 ]
