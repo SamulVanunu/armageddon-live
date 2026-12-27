@@ -184,7 +184,7 @@ export class Monitor {
   const u=new URL(req.url),r=u.pathname.split('/')[2];
   if(u.pathname.startsWith('/region/')&&regions.includes(r)){
    const summary=await this.db.get('summary');
-   if(await this.db.getAlarm()===null){
+   if((await this.db.get('region'))!==r||await this.db.getAlarm()===null){
     await this.db.put('region',r);
     await this.db.setAlarm(Date.now()+1000+regions.indexOf(r)*2000);
    }
