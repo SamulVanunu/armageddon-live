@@ -1,15 +1,33 @@
+import artwork from './data/channel-art.json';
 import channels from './data/channels.json';
 import direct from './data/direct-tr.json';
 const approved=channels.filter(c=>c.approved===true&&typeof c.rightsEvidence==='string'&&c.rightsEvidence.startsWith('https://')&&/^asp:[a-z0-9-]+$/.test(c.id));
-const manifest={id:'io.armageddon.live',version:'0.9.0',name:'ARMAGEDDON LIVE',description:'Türkiye • Doğrudan yayınlar ve TvVoo',resources:['catalog','meta','stream'],types:['tv'],idPrefixes:['asp:'],catalogs:[{type:'tv',id:'asp-live',name:'ARMAGEDDON LIVE'},{type:'tv',id:'asp-direct',name:'Türkiye • Doğrudan',extra:[{name:'search'},{name:'skip'}]}]};
+const manifest={id:'io.armageddon.live',version:'0.9.1',name:'ARMAGEDDON LIVE',description:'Türkiye • Doğrudan yayınlar ve TvVoo',resources:['catalog','meta','stream'],types:['tv'],idPrefixes:['asp:'],catalogs:[{type:'tv',id:'asp-live',name:'ARMAGEDDON LIVE'},{type:'tv',id:'asp-direct',name:'Türkiye • Doğrudan',extra:[{name:'search'},{name:'skip'}]}]};
 const meta=c=>({id:c.id,type:'tv',name:c.name,...(c.poster?{poster:c.poster}:{})});
-function json(body,status=200){return new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json','Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'GET, OPTIONS','Access-Control-Allow-Headers':'Content-Type','Cache-Control':'no-store'}});}
+function channelArt(m){
+ if(!m?.name||!m.id)return m;
+ const slug=m.id.match(/^(?:asp:ds:|vavoo_ds_)(.+)$/)?.[1];
+ const region=m.id.match(/\|group:([a-z]{2})$/)?.[1]||'tr';
+ const key=m.name.replace(/ • Deneme$/,'').toUpperCase().normalize('NFKD')
+   .replace(/^(4K TR: |\[[A-Z]+\] |\([A-Z]+\) )/,'')
+   .replace(/( (?:FHD|UHD|SD|HEVC|HD\+?|RAW|H265|4K|\(BACKUP ?\d?\)|\(\d+P\)|\[NOT 24\/7\]|\(FHD\)|\(HD\)|\(SD\)|\d+ FPS))+$/,'')
+   .replace(/[^A-Z0-9+]/g,'');
+ const real=u=>typeof u==='string'&&u.startsWith('https://')&&!u.includes('placehold.co/');
+ const selected=(slug&&artwork.ds[slug])||artwork.regions[region]?.[key];
+ const logo=real(selected)?selected:real(m.logo)?m.logo:real(m.poster)?m.poster:null;
+ if(!logo)return m;
+ return {...m,logo,poster:logo,posterShape:'square',...(m.background?.includes('placehold.co/')?{background:logo}:{})};
+}
+function json(body,status=200){
+ if(Array.isArray(body.metas))body.metas=body.metas.map(channelArt);
+ if(body.meta)body.meta=channelArt(body.meta);
+ return new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json','Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'GET, OPTIONS','Access-Control-Allow-Headers':'Content-Type','Cache-Control':'no-store'}});}
 
 // Optional third-party addon. Resolve on the viewer's connection, never store signed URLs.
 const origin='https://tvvoo.stremio-italia.eu';
 const regions='tr it uk fr de pt es al nl ar bk ru ro pl bg'.split(' ');
 const names=['Türkiye','İtalya','Birleşik Krallık','Fransa','Almanya','Portekiz','İspanya','Arnavutluk','Hollanda','Arapça','Balkanlar','Rusya','Romanya','Polonya','Bulgaristan'];
-const tvvoo={id:'io.armageddon.live.tvvoo',name:'ARMAGEDDON LIVE • TvVoo',version:'1.4.0',
+const tvvoo={id:'io.armageddon.live.tvvoo',name:'ARMAGEDDON LIVE • TvVoo',version:'1.4.1',
  description:'TvVoo üzerinden canlı TV',types:['tv'],idPrefixes:['vavoo_'],resources:['catalog','meta','stream'],
  catalogs:regions.map((code,i)=>({type:'tv',id:'vavoo_tv_'+code,name:'TvVoo • '+names[i],extra:[{name:'search'},{name:'skip'}]}))};
 function external(path){
@@ -1225,7 +1243,27 @@ export default {
  const path=new URL(request.url).pathname;
  const merged=await combinedRoute(path,env);
  if(merged)return merged;
- if(path.startsWith('/tvvoo/'))return external(path.slice(6));
+ if(path.startsWith('/tvvoo/')){
+  const route=path.slice(6);
+  const original=external(route);
+  if(original.status===307&&/^\/(catalog|meta)\//.test(route)){
+   try{
+    const res=await fetch(origin+route,{signal:AbortSignal.timeout(12000),redirect:'manual'});
+    if(res.ok){
+     const data=await res.json();
+     if(data.meta||Array.isArray(data.metas))return json(data);
+    }
+   }catch{}
+  }
+  return original;
+ }
+ if(path==='/channel-status.json'){
+  const state=await snapshot(env);
+  return json({updated:state.updated||null,channels:direct.map(c=>{
+   const r=state.rows[c.id];
+   return {id:c.id,name:c.name,checkedAt:r?.time||null,healthy:r?r.sources.some(s=>s.failures===0):null,backup:!!c.backup};
+  })});
+ }
  if(path==='/'||path==='/health'){
   const state=await snapshot(env);
   const rows=Object.values(state.rows);
@@ -1271,3 +1309,4 @@ export default {
  return json({streams:(c?.streams||[]).filter(s=>typeof s.url==='string'&&s.url.startsWith('https://')).map(s=>({url:s.url,name:'ARMAGEDDON LIVE'}))});}
  return json({error:'Not found'},404);
 }};
+
