@@ -331,5 +331,39 @@
     "fetchApproved": false,
     "notes": "Official Turkish reception directory lists English France 24 on Türksat cable, Turkcell TV+ IPTV and Digiturk satellite. Distinct reception platforms are not proof of independently sourced streams or redistribution rights. App feed, exact edition/EPG and access conditions pending.",
     "checkedDate": "2026-12-27"
+  },
+  {
+    "id": "wildbrain-distribution",
+    "name": "WildBrain Content Sales",
+    "homepage": "https://www.wildbrain.com/content/content-sales/content-sales-team",
+    "category": "distribution-partner",
+    "approved": false,
+    "fetchApproved": false,
+    "notes": "Kids/family FAST and AVOD distribution; 2024 official launch confirms a dedicated Caillou FAST channel on Samsung TV Plus in Australia/New Zealand. Content sales team includes Türkiye; Turkish-language version, Türkiye carriage, programmatic access, rights and independent delivery pending.",
+    "checkedDate": "2026-12-28",
+    "evidenceUrl": "https://www.wildbrain.com/trade-news/wildbrain-extends-its-leadership-position-in-fast-channels-for-kids-through-expanded-partnership-wit"
+  },
+  {
+    "id": "spacetoon-turkiye",
+    "name": "Spacetoon Türkiye",
+    "homepage": "https://spacetoon.com.tr/tr/",
+    "category": "broadcaster-distribution",
+    "approved": false,
+    "fetchApproved": false,
+    "notes": "Turkish children’s linear channel; official broadcaster lists Türksat reception and programming. TV+ and Tivibu both list Spacetoon and schedules; independent feed infrastructure, exact EPG equivalence, integration and app carriage permissions not verified.",
+    "checkedDate": "2026-12-28",
+    "evidenceUrl": "https://tvplus.com.tr/destek/sss/tvplus-kanallari",
+    "alternateEvidenceUrl": "https://www.tivibu.com.tr/kanallar/spacetoon"
+  },
+  {
+    "id": "kinostar-turk-on-video",
+    "name": "Kinostar – Turk on Video Free",
+    "homepage": "https://kinostar.com/filmverleih/tr/home-entertainment/",
+    "category": "distribution-partner",
+    "approved": false,
+    "fetchApproved": false,
+    "notes": "Kinostar's first-party interview in OKAST FAST4EU white paper describes its Turkish-language linear movie FAST channel targeting Turkish expats in Europe. Historical launch evidence; current distribution, Türkiye availability, EPG, technical feed and app rights unconfirmed.",
+    "checkedDate": "2026-12-28",
+    "evidenceUrl": "https://okast.tv/wp-content/uploads/2016/10/FAST-Whitepaper-EN-final.pdf#page=26"
   }
 ]
