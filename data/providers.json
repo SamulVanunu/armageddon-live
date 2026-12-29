@@ -365,5 +365,31 @@
     "notes": "Kinostar's first-party interview in OKAST FAST4EU white paper describes its Turkish-language linear movie FAST channel targeting Turkish expats in Europe. Historical launch evidence; current distribution, Türkiye availability, EPG, technical feed and app rights unconfirmed.",
     "checkedDate": "2026-12-28",
     "evidenceUrl": "https://okast.tv/wp-content/uploads/2016/10/FAST-Whitepaper-EN-final.pdf#page=26"
+  },
+  {
+    "id": "moonbug-turkiye-distribution",
+    "name": "Moonbug Entertainment Türkiye",
+    "homepage": "https://www.moonbug.com/news/moonbug-entertainment-announces-new-linear-preschool-channel-in-turkey",
+    "category": "broadcaster-distribution",
+    "approved": false,
+    "fetchApproved": false,
+    "notes": "Localized Turkish preschool linear channel; 2022 broadcaster announcement identifies TV+ and Tivibu; both current official listings show Moonbug. 2023 D-Smart/D-Smart GO launch separately announced Turkish-dubbed 24/7 channel; present D-Smart carriage unverified. No independent delivery, matching schedules, integration endpoints, or app carriage permission established.",
+    "checkedDate": "2026-12-29",
+    "evidenceUrl": "https://www.moonbug.com/news/moonbug-entertainment-continues-emea-expansion-with-launch-of-moonbug-channel-on-d-smart-in-turkey",
+    "alternateEvidenceUrl": "https://www.tivibu.com.tr/kanallar/moonbug",
+    "platformEvidenceUrl": "https://tvplus.com.tr/destek/sss/tvplus-kanallari"
+  },
+  {
+    "id": "blue-ant-love-nature",
+    "name": "Blue Ant Media – Love Nature",
+    "homepage": "https://blueantmedia.com/global-channels/",
+    "category": "broadcaster-distribution",
+    "approved": false,
+    "fetchApproved": false,
+    "notes": "Nature and wildlife documentary linear channel; broadcaster announced Turkish TV+ HD/4K IPTV and OTT launch in 2019 and D-Smart in 2020. Love Nature remains listed on TV+ and Tivibu; 4K tier, audio language, matching edition/EPG, independent origin and app rights require confirmation. No media or feed tested.",
+    "checkedDate": "2026-12-29",
+    "evidenceUrl": "https://www.blueantmedia.com/2019/01/love-nature-4k-announces-continued-emea-expansion-with-new-channel-launch-in-turkey-via-tv/",
+    "alternateEvidenceUrl": "https://www.tivibu.com.tr/kanallar/love-nature",
+    "platformEvidenceUrl": "https://tvplus.com.tr/destek/sss/tvplus-kanallari"
   }
 ]
