@@ -1,6 +1,7 @@
-import artwork from './data/channel-art.json';
-import channels from './data/channels.json';
-import direct from './data/direct-tr.json';
+import artwork from './data/channel-art.json' with { type: 'json' };
+import channels from './data/channels.json' with { type: 'json' };
+import direct from './data/direct-tr.json' with { type: 'json' };
+import { buildPool, inferHeight, namesKey, poolStatus, providerRates, rankCandidates, selectPool } from './scripts/pool.mjs';
 const approved=channels.filter(c=>c.approved===true&&typeof c.rightsEvidence==='string'&&c.rightsEvidence.startsWith('https://')&&/^asp:[a-z0-9-]+$/.test(c.id));
 const manifest={id:'io.armageddon.live',version:'0.9.2',name:'ARMAGEDDON LIVE',description:'Türkiye • Doğrudan yayınlar ve TvVoo',resources:['catalog','meta','stream'],types:['tv'],idPrefixes:['asp:'],catalogs:[{type:'tv',id:'asp-live',name:'ARMAGEDDON LIVE'},{type:'tv',id:'asp-direct',name:'Türkiye • Doğrudan',extra:[{name:'search'},{name:'skip'}]}]};
 const meta=c=>({id:c.id,type:'tv',name:c.name,...(c.poster?{poster:c.poster}:{})});
@@ -75,7 +76,7 @@ async function readPart(url,limit,info=null,depth=0){
  return out.subarray(0,n);
 }
 const decode=b=>new TextDecoder().decode(b);
-async function plays(url,report={}){
+async function playsInner(url,report={}){
  const fail=why=>{report.reason=why;return false};
  try{
   const host=new URL(url).hostname;
@@ -97,6 +98,12 @@ async function plays(url,report={}){
   }
  }catch(e){return fail(/^(http-\d+|redirect)$/.test(e.message)?e.message:['TimeoutError','AbortError'].includes(e.name)?'timeout':'network')}
  return fail('playlist-depth');
+}
+async function plays(url,report={}){
+ const started=Date.now();
+ const ok=await playsInner(url,report);
+ report.latencyMs=Date.now()-started;
+ return ok;
 }
 async function discover(c){
  if(!c.page)return [];
@@ -228,13 +235,6 @@ export class Monitor {
 async function snapshot(env){
  if(!env?.CHECKS)return {rows:{}};
  try{return await (await registry(env).fetch('https://internal/state')).json()}catch{return {rows:{}}}
-}
-function usable(c,state){
- const row=state.rows[c.id];
- if(!row||Date.now()-row.time>6*3600000)return c.sources;
- const missing=c.sources.filter(s=>!row.sources.some(x=>x.url===s.url));
- const good=[...row.sources.filter(s=>s.failures<3),...missing];
- return good.length?good:row.sources.length?row.sources:c.sources;
 }
 
 const listings=[
@@ -937,7 +937,6 @@ async function publisher(d){
 const dsMenu={type:'tv',id:'dsmart-go',name:'D-Smart • Nuvio',extra:[{name:'search'},{name:'skip'}]};
 manifest.catalogs.push(dsMenu);
 tvvoo.catalogs.push(dsMenu);
-const namesKey=s=>s.toLowerCase().replace(/ı/g,'i').normalize('NFD').replace(/[^a-z0-9]/g,'');
 const byId=new Map(direct.map(c=>[c.id,c]));
 const byBackup=new Map(direct.filter(c=>c.backup).map(c=>[c.backup,c]));
 const dsByKey=new Map();
@@ -1234,6 +1233,12 @@ const groups=[
   "poster": "https://raw.githubusercontent.com/qwertyuiop8899/logo/main/generated-covers-world/portrait/tv-8-5.jpg"
  }
 ];
+const pool=buildPool({direct,listings,groups,publisherSlugs:Object.keys(publishers)});
+const poolGenreNames=new Map(pool.genres.map(g=>[g.id,g.name]));
+const poolMeta=(entry,alt)=>({id:(alt?'vavoo_pool_':'asp:pool:')+entry.key,type:'tv',name:entry.name,...(entry.poster?{poster:entry.poster}:{})});
+const poolMenu={type:'tv',id:'asp-pool',name:'ARMAGEDDON • Yayın Havuzu',extra:[{name:'search'},{name:'skip'},{name:'genre',options:pool.genres.map(g=>g.name)}]};
+manifest.catalogs.splice(1,0,poolMenu);
+tvvoo.catalogs.unshift(poolMenu);
 const sportRows=groups.filter(x=>x.name!=='EXXEN TV'&&(!x.name.startsWith('beIN')||x.name.startsWith('beIN SPORTS')));
 const shelves=new Map([
  ['live-sports',['Spor • Tüm kaynaklar',sportRows.sort((a,b)=>Number(!!b.feed)-Number(!!a.feed))]],
@@ -1260,34 +1265,77 @@ function dsMeta(d,alt){
  const c=byId.get(d.feed);
  return {type:'tv',id:(alt?'vavoo_ds_':'asp:ds:')+d.slug,name:d.name+(d.trial?' • Deneme':''),...(c?.poster?{poster:c.poster}:{})};
 }
-async function together(c,remote,d,env){
- const streams=[];
- const pending=publisher(d);
- const state=c?await snapshot(env):null;
- const choices=c?usable(c,state):[];
- const addDirect=s=>streams.push({name:'Direkt • '+s.provider,title:c.name,url:s.url,behaviorHints:{isLive:true}});
- choices.filter(s=>!s.failures).forEach(addDirect);
- let result="none";
- if(remote){
+const POOL_FRESH_MS=6*3600*1000;
+function directCandidates(entry,state,now){
+ if(!entry.lanes.direct.length)return [];
+ const row=entry.directId?state?.rows?.[entry.directId]:null;
+ const fresh=!!row&&Number.isFinite(row.time)&&now-row.time<=POOL_FRESH_MS;
+ if(!fresh||!Array.isArray(row.sources))return entry.lanes.direct.map(s=>({...s,lane:'direct'}));
+ const out=row.sources.filter(s=>s&&typeof s.url==='string').map(s=>({
+  url:s.url,provider:s.provider||'Bilinmeyen',height:Number(s.height)||inferHeight(s.url),
+  lane:s.auto?'discover':'direct',failures:Number(s.failures)||0,
+  latencyMs:Number.isFinite(s.check?.latencyMs)?s.check.latencyMs:null,checkedAt:row.time,
+ }));
+ for(const s of entry.lanes.direct)if(!out.some(x=>x.url===s.url))out.push({...s,lane:'direct'});
+ return out;
+}
+async function remoteStreams(backups){
+ const statuses=[];
+ const lists=await Promise.all((backups||[]).map(async backup=>{
   try{
-   const res=await fetch(origin+'/stream/tv/'+encodeURIComponent(remote)+'.json',{signal:AbortSignal.timeout(8000),redirect:'manual'});
-   result=String(res.status);
-   const list=(await res.json()).streams;
-   result+='-'+list.length;
-   for(const s of list)if(/^https?:\/\//i.test(s.url))streams.push(s);
-  }catch(e){result+="-"+e.name}
+   const res=await fetch(origin+'/stream/tv/'+encodeURIComponent(backup)+'.json',{signal:AbortSignal.timeout(8000),redirect:'manual'});
+   if(!res.ok){await res.body?.cancel();statuses.push(String(res.status));return []}
+   const data=await res.json();
+   const list=Array.isArray(data.streams)?data.streams:[];
+   statuses.push(res.status+'-'+list.length);
+   return list;
+  }catch(e){statuses.push('-'+e.name);return []}
+ }));
+ return {statuses,streams:lists.flat()};
+}
+async function resolvePool(entry,env){
+ const now=Date.now();
+ const [state,first,remote]=await Promise.all([
+  snapshot(env),
+  entry.lanes.publisher?publisher({slug:entry.lanes.publisher,name:entry.name}):null,
+  entry.lanes.tvvoo.length?remoteStreams(entry.lanes.tvvoo):null,
+ ]);
+ const candidates=directCandidates(entry,state,now);
+ if(first)candidates.push({url:first.url,provider:'Yayıncı',height:inferHeight(first.url),lane:'publisher'});
+ const statuses=['none'];
+ if(remote){
+  statuses.length=0;statuses.push(...remote.statuses);
+  for(const s of remote.streams){
+   if(!s||s.externalUrl||typeof s.url!=='string'||!/^https?:\/\//i.test(s.url))continue;
+   candidates.push({url:s.url,provider:s.name||'TvVoo',height:inferHeight(s.url,`${s.title||''} ${s.name||''}`),lane:'tvvoo',stream:s});
+  }
  }
- choices.filter(s=>s.failures).forEach(addDirect);
- const first=await pending;
- if(first)streams.unshift(first);
- const seen=new Set();
- const response=json({streams:streams.filter(s=>{const u=s.url;if(!u||s.externalUrl)return false;if(seen.has(u))return false;seen.add(u);return true}),cacheMaxAge:0,staleRevalidate:0,staleError:0});
- response.headers.set("X-Source-Status",result);
+ const ranked=rankCandidates(candidates,{now,key:entry.key,rates:providerRates(state,now)});
+ const streams=ranked.map(c=>{
+  if(c.lane==='tvvoo')return c.stream;
+  const provider=c.lane==='publisher'?'Yayıncı':c.provider;
+  const quality=c.height>=240&&!new RegExp(`(^|[^0-9])${c.height}p`,'i').test(provider)?` • ${c.height}p`:'';
+  return {name:'Direkt • '+provider+quality,title:entry.name,url:c.url,behaviorHints:{isLive:true}};
+ });
+ const response=json({streams,cacheMaxAge:0,staleRevalidate:0,staleError:0});
+ response.headers.set('X-Source-Status',statuses.join(',')||'none');
  return response;
 }
-async function combinedRoute(path,env){
+async function together(c,remote,d,env){
+ const entry=(c?.id&&pool.byDirectId.get(c.id))||(d?.slug&&pool.byListingSlug.get(d.slug))||(remote&&pool.byBackup.get(remote))||null;
+ return entry?resolvePool(entry,env):json({streams:[]});
+}
+async function combinedRoute(path,env,query=''){
  const alt=path.startsWith('/tvvoo/');
  const p=alt?path.slice(6):path;
+ const poolCat=p.match(/^\/catalog\/tv\/asp-pool(?:\/([^/]+))?\.json$/);
+ if(poolCat){
+  const params=new URLSearchParams(poolCat[1]||String(query).replace(/^\?/,''));
+  const skip=Number(params.get('skip')||0);
+  if(!Number.isSafeInteger(skip)||skip<0)return json({metas:[]});
+  const entries=selectPool(pool,{search:params.get('search')||'',genre:params.get('genre')||'',skip});
+  return json({metas:entries.map(e=>poolMeta(e,alt))});
+ }
  const shelf=p.match(/^\/catalog\/tv\/(live-sports|live-bein|live-direct)(?:\/([^/]+))?\.json$/);
  if(shelf){
   const params=new URLSearchParams(shelf[2]||'');
@@ -1304,6 +1352,13 @@ async function combinedRoute(path,env){
  if(!m)return null;
  let id;
  try{id=decodeURIComponent(m[2])}catch{return json({error:'Invalid ID'},400)}
+ const poolKey=id.startsWith('asp:pool:')?id.slice(9):id.startsWith('vavoo_pool_')?id.slice(11):null;
+ if(poolKey!==null){
+  const entry=pool.byKey.get(poolKey);
+  if(!entry)return json({error:'Not found'},404);
+  if(m[1]==='meta')return json({meta:{...poolMeta(entry,id.startsWith('vavoo_pool_')),genres:entry.genres.map(g=>poolGenreNames.get(g)||g),videos:[{id,title:entry.name}]}});
+  return resolvePool(entry,env);
+ }
  const prefix=alt?'vavoo_live_':'asp:live:';
  if(id.startsWith(prefix)){
   const row=unified.get(id.slice(prefix.length));
@@ -1337,7 +1392,8 @@ export default {
 
  if(request.method==='OPTIONS')return json({});
  if(request.method!=='GET')return json({error:'Method not allowed'},405);
- const path=new URL(request.url).pathname;
+ const url=new URL(request.url);
+ const path=url.pathname;
  if(path==='/tvvoo-status.json'){
   const r=new URL(request.url).searchParams.get('region');
   if(r)return regions.includes(r)?json(await regionalStatus(env,r,true)):json({error:'region'},400);
@@ -1345,7 +1401,12 @@ export default {
   const state=await snapshot(env);
   return json({publishers:state.publishers,regions:results});
  }
- const merged=await combinedRoute(path,env);
+ if(path==='/pool-status.json'){
+  const state=await snapshot(env);
+  const details=new URL(request.url).searchParams.has('details');
+  return json(poolStatus(pool,state,{details}));
+ }
+ const merged=await combinedRoute(path,env,url.search);
  if(merged)return merged;
  if(path.startsWith('/tvvoo/')){
   const route=path.slice(6);
@@ -1371,7 +1432,7 @@ export default {
  if(path==='/'||path==='/health'){
   const state=await snapshot(env);
   const rows=Object.values(state.rows);
-  return json({status:'ok',channels:approved.length+direct.length,monitor:!!env?.CHECKS,lastCheck:state.updated||null,checked:rows.length,healthy:rows.filter(r=>r.sources.some(s=>s.failures===0)).length,backups:direct.filter(c=>c.backup).length});
+  return json({status:'ok',channels:approved.length+direct.length,pool:{channels:pool.channels.length,providers:new Set(pool.channels.flatMap(e=>e.lanes.direct.map(s=>s.provider))).size},monitor:!!env?.CHECKS,lastCheck:state.updated||null,checked:rows.length,healthy:rows.filter(r=>r.sources.some(s=>s.failures===0)).length,backups:direct.filter(c=>c.backup).length});
  }
  if(path==='/manifest.json')return json(manifest);
  const legacy=path.match(/^\/catalog\/tv\/(asp-live|asp-direct)(?:\/([^/]+))?\.json$/);
