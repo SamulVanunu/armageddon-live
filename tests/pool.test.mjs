@@ -48,15 +48,31 @@ test('namesKey and genre classifier normalize Turkish names', () => {
 test('cleanChannelName and channelStem canonicalize provider spellings', () => {
   assert.equal(cleanChannelName('Kanal D (720p) [Geo-blocked]'), 'Kanal D');
   assert.equal(cleanChannelName('[Not 24/7] Kanal D'), '[Not 24/7] Kanal D');
+  assert.equal(cleanChannelName('ATV HD (1)'), 'ATV');
+  assert.equal(cleanChannelName('BEIN SPORTS 1 [LIVE DURING EVENTS ONLY] (7)'), 'BEIN SPORTS 1');
+  assert.equal(cleanChannelName('CINEMAXIMUM 1 ʜᴅ (1)'), 'CINEMAXIMUM 1');
+  assert.equal(cleanChannelName('BEIN SPORTS 1 50 FPS (1)'), 'BEIN SPORTS 1');
+  assert.equal(cleanChannelName('TRT 4K (6)'), 'TRT 4K');
   assert.equal(channelStem('TRT Spor 2'), 'trtsporyildiz');
   assert.equal(channelStem('TRT Spor Yıldız'), 'trtsporyildiz');
   assert.equal(channelStem('TRT 2 Kültür & Sanat'), 'trt2');
   assert.equal(channelStem('TRT 3 / TBMM TV'), channelStem('TBMM TV'));
+  assert.equal(channelStem('TRT 3'), channelStem('TBMM TV'));
   assert.equal(channelStem('NTV Haber'), 'ntv');
   assert.equal(channelStem('Al Zahra TV Turkish'), channelStem('Al-Zahra TV Turkic'));
   assert.equal(channelStem('Baby TV'), channelStem('BabyTV'));
   assert.equal(channelStem('KOCAELİTV'), channelStem('Kocaeli TV'));
   assert.equal(channelStem('ATV'), 'atv');
+  assert.equal(channelStem('CNN T RK'), 'cnnturk');
+  assert.equal(channelStem('TRT M Z K'), 'trtmuzik');
+  assert.equal(channelStem('TRT OCUK'), 'trtcocuk');
+  assert.equal(channelStem('HABERT RK'), 'haberturk');
+  assert.equal(channelStem('M N KA GO'), 'minikago');
+  assert.equal(channelStem('TRT 4K'), 'trt4k');
+  assert.equal(channelStem('KANAL 360'), '360');
+  assert.equal(channelStem('BEIN 1'), 'beinsports1');
+  assert.equal(channelStem('NAT GEO WILD'), 'nationalgeographicwild');
+  assert.equal(channelStem('EXXEN TV SPOR 1'), 'exxensports1');
 });
 
 test('inferHeight and qualityScore', () => {

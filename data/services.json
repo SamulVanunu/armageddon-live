@@ -96,5 +96,20 @@
     "refreshMinutes": 45,
     "maxPerChannel": 3,
     "preserveSourceOrder": true
+  },
+  {
+    "id": "vavotv",
+    "name": "VavoTV Kategorili",
+    "homepage": "https://gist.github.com/Realist33/7a2bfb5452cd155bf1b9c8132708c0eb",
+    "format": "m3u",
+    "endpoints": [
+      "https://gist.githubusercontent.com/Realist33/7a2bfb5452cd155bf1b9c8132708c0eb/raw/VavoTvKategoriliLogolu.m3u"
+    ],
+    "upgradeHttp": true,
+    "stripNamePrefixes": [
+      "4K TR:"
+    ],
+    "refreshMinutes": 60,
+    "maxPerChannel": 3
   }
 ]

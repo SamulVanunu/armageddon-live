@@ -13,14 +13,15 @@ const CATEGORY_GENRE = new Map(Object.entries({
   sports: 'spor', sport: 'spor', spor: 'spor', sportsnews: 'spor',
   kids: 'cocuk', children: 'cocuk', cocuk: 'cocuk', cartoons: 'cocuk',
   movies: 'sinema', movie: 'sinema', series: 'sinema', sinema: 'sinema',
-  sinemadizi: 'sinema', moviesseries: 'sinema',
+  sinemadizi: 'sinema', moviesseries: 'sinema', dizi: 'sinema', film: 'sinema',
   documentary: 'belgesel', documentaries: 'belgesel', belgesel: 'belgesel',
-  music: 'muzik', muzik: 'muzik',
+  music: 'muzik', muzik: 'muzik', radyo: 'muzik',
   culture: 'kultur', religious: 'kultur', education: 'kultur', lifestyle: 'kultur',
-  kultur: 'kultur', kulturdini: 'kultur',
-  international: 'uluslararasi', uluslararasi: 'uluslararasi',
+  kultur: 'kultur', kulturdini: 'kultur', dini: 'kultur', egitim: 'kultur',
+  international: 'uluslararasi', uluslararasi: 'uluslararasi', avrupakktc: 'uluslararasi',
   local: 'genel', general: 'genel', entertainment: 'genel', premium: 'genel',
-  latino: 'genel', top50: 'genel', yerel: 'genel',
+  latino: 'genel', top50: 'genel', yerel: 'genel', ulusal: 'genel', '4ktr': 'genel',
+  yerelbolgesel: 'genel',
   sporkanallari: 'spor', haberkanallari: 'haber', sinemakanallari: 'sinema',
   belgeselcocuk: ['belgesel', 'cocuk'], muzikeglence: 'muzik',
   ulusalkanallar: 'genel', yerelkanallar: 'genel', digerkanallar: 'genel',
@@ -29,7 +30,8 @@ const CATEGORY_GENRE = new Map(Object.entries({
 export function categoryGenres(categories) {
   const wanted = new Set();
   for (const category of Array.isArray(categories) ? categories : [categories]) {
-    const mapped = CATEGORY_GENRE.get(namesKey(category));
+    const text = String(category ?? '');
+    const mapped = CATEGORY_GENRE.get(namesKey(text)) || CATEGORY_GENRE.get(namesKey(text.split('|')[0]));
     for (const id of Array.isArray(mapped) ? mapped : [mapped]) {
       if (id && id !== 'genel') wanted.add(id);
     }
@@ -113,10 +115,77 @@ export function mergeServiceChannels(channels, maxPerChannel = SERVICE_DEFAULT_M
   });
 }
 
+// The categorized VavoTV gist uses ASCII placeholders where Turkish letters
+// were dropped ("S NEMA", "CNN T RK"). Repair the common labels for display
+// while keeping channelStem aliases for other providers' spellings.
+const VAVOTV_NAME_FIXES = new Map(Object.entries({
+  'CNN T RK': 'CNN Türk',
+  'HABERT RK': 'Habertürk',
+  'AK T TV': 'Akit TV',
+  'BENG T RK': 'Bengü Türk',
+  'BENGU TURK': 'Bengü Türk',
+  'BENGUTURK': 'Bengü Türk',
+  'DREAM T RK': 'Dream Türk',
+  'POWER T RK': 'Power Türk',
+  'M N KA GO': 'Minika GO',
+  'M N KA OCUK': 'Minika Çocuk',
+  'MINIKA COCUK': 'Minika Çocuk',
+  'TRT M Z K': 'TRT Müzik',
+  'TRT OCUK': 'TRT Çocuk',
+  'TRT COCUK': 'TRT Çocuk',
+  'TRT DIYANET COCUK': 'TRT Diyanet Çocuk',
+  'TRT T RK': 'TRT Türk',
+  'TRT KURD': 'TRT Kurdi',
+  'AFYON T RK TV': 'Afyon Türk TV',
+  'KAYSERI OLAY T RK TV': 'Kayseri Olay Türk TV',
+  'D Ğ N TV': 'Düğün TV',
+  'ESK EH R KANAL 26': 'Eskişehir Kanal 26',
+  'AKSU TV K MARAS': 'Aksu TV Kahramanmaraş',
+  'S ZC SZC TV': 'Sözcü TV',
+  'SMART COCUK': 'Smart Çocuk',
+  'COCUK 1': 'Çocuk 1',
+  'COCUK 2': 'Çocuk 2',
+  'COCUK 3': 'Çocuk 3',
+  'S NEMA 1002': 'Sinema 1002',
+  'S NEMA A LE': 'Sinema Aile',
+  'S NEMA A LE 2': 'Sinema Aile 2',
+  'S NEMA AKS YON 2': 'Sinema Aksiyon 2',
+  'S NEMA KOMED': 'Sinema Komedi',
+  'S NEMA TV': 'Sinema TV',
+  'S NEMA TV 1001': 'Sinema TV 1001',
+  'S NEMA TV 2': 'Sinema TV 2',
+  'S NEMA TV AKS YON': 'Sinema TV Aksiyon',
+  'S NEMA YERL': 'Sinema Yerli',
+  'S NEMA YERL 2': 'Sinema Yerli 2',
+  'SHOW T RK EUROPA': 'Show Türk Europa',
+  'M TÜRK TV': 'M Türk TV',
+  'SURELER VE T RKCE MEALI': 'Sureler ve Türkçe Meali',
+  'BEST FM T RK E POP': 'Best FM',
+  'KRAL POP RADYO T RK E POP': 'Kral Pop Radyo',
+  'POWER T RK T RK E POP': 'Power Türk',
+  'RETRO T RK T RK E KLASIK': 'Retro Türk',
+  'S PER FM T RK E POP': 'Süper FM',
+  'SHOW RADYO T RK E POP': 'Show Radyo',
+  'T RK E POP': 'Türkiye Pop',
+  'X NOSTALJI T RK E KLASIK': 'X Nostalji',
+  'NUMBER ONE FM YABANCI M ZIK BURDA': 'Number One FM Yabancı',
+  'PAL STATION YABANCI M ZIK': 'Pal Station',
+  'POWER FM YABANCI M ZIK': 'Power FM',
+}));
+
+function repairVavotvName(name) {
+  const fixed = VAVOTV_NAME_FIXES.get(name.toLocaleUpperCase('tr')) || name;
+  return fixed
+    .replace(/^CINEVERSE B L MKURGU\b/i, 'Cineverse Bilimkurgu')
+    .replace(/^CINEVERSE V ZYON\b/i, 'Cineverse Vizyon')
+    .replace(/^CINEVERSE AKS YON\b/i, 'Cineverse Aksiyon');
+}
+
 export function parseM3UChannels(text, service) {
   const rows = [];
   const excluded = new Set((Array.isArray(service?.excludeHosts) ? service.excludeHosts : []).map(h => String(h).toLowerCase()));
   const excludedNames = new Set((Array.isArray(service?.excludeNames) ? service.excludeNames : []).map(n => channelStem(n)));
+  const namePrefixes = (Array.isArray(service?.stripNamePrefixes) ? service.stripNamePrefixes : []).map(p => String(p).toLowerCase());
   const upgradeHttp = service?.upgradeHttp === true;
   const sourceUrl = raw => {
     let text = typeof raw === 'string' ? raw.trim() : '';
@@ -134,14 +203,19 @@ export function parseM3UChannels(text, service) {
       const attrs = Object.fromEntries([...line.matchAll(/([\w-]+)="([^"]*)"/g)].map(m => [m[1], m[2]]));
       const title = line.slice(line.lastIndexOf(',') + 1).trim();
       const rawName = title || attrs['tvg-name'] || '';
-      const name = cleanChannelName(rawName);
+      let displayName = rawName;
+      for (const prefix of namePrefixes) {
+        if (displayName.toLowerCase().startsWith(prefix)) displayName = displayName.slice(prefix.length).trim();
+      }
+      const cleanedName = cleanChannelName(displayName);
+      const name = service?.id === 'vavotv' ? repairVavotvName(cleanedName) : cleanedName;
       if (excludedNames.has(channelStem(name))) { current = null; continue; }
       current = {
         key: channelStem(name),
         name,
         poster: cleanHttpsUrl(attrs['tvg-logo']),
         genres: categoryGenres(attrs['group-title']),
-        rawName,
+        rawName: displayName,
         backup: attrs['tvg-backup'],
       };
       continue;

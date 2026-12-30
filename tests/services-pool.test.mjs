@@ -256,7 +256,7 @@ test('worker dynamically merges services into catalog, meta, stream, status and 
   assert.equal(health.body.status, 'ok');
   assert.equal(health.body.pool.channels, status.body.channels);
   assert.ok(health.body.pool.providers >= 2);
-  assert.equal(health.body.services.configured, 7);
+  assert.equal(health.body.services.configured, 8);
   assert.equal(health.body.services.cached, 1);
   assert.equal(health.body.services.ok, 1);
   assert.equal(health.body.services.failed, 0);

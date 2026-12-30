@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import {
   SERVICE_DEFAULT_MAX,
   categoryGenres,
@@ -35,6 +36,16 @@ test('categoryGenres maps provider categories to pool genres', () => {
   assert.deepEqual(categoryGenres(['🇹🇷 HABER KANALLARI']), ['haber']);
   assert.deepEqual(categoryGenres(['🇹🇷 BELGESEL & ÇOCUK']), ['cocuk', 'belgesel']);
   assert.deepEqual(categoryGenres(['🇹🇷 ULUSAL KANALLAR']), []);
+  assert.deepEqual(categoryGenres(['Haber | Standart (Yedek)']), ['haber']);
+  assert.deepEqual(categoryGenres(['Spor | beIN Sports']), ['spor']);
+  assert.deepEqual(categoryGenres(['Sinema | Cineverse']), ['sinema']);
+  assert.deepEqual(categoryGenres(['Dizi']), ['sinema']);
+  assert.deepEqual(categoryGenres(['Radyo']), ['muzik']);
+  assert.deepEqual(categoryGenres(['Dini']), ['kultur']);
+  assert.deepEqual(categoryGenres(['Eğitim']), ['kultur']);
+  assert.deepEqual(categoryGenres(['Avrupa & KKTC']), ['uluslararasi']);
+  assert.deepEqual(categoryGenres(['4K TR']), []);
+  assert.deepEqual(categoryGenres(['Ulusal | RAW']), []);
 });
 
 test('M3U parser keeps public HTTPS streams and infers quality from raw names', () => {
@@ -127,6 +138,77 @@ https://cdn.test/direct.m3u8
   assert.deepEqual(rows.map(c => c.name), ['HTTP Kanal', 'Direct Kanal']);
   assert.equal(rows[0].sources[0].url, 'https://cdn.test/live.m3u8');
   assert.deepEqual(rows[1].sources.map(s => s.url), ['https://cdn.test/direct.m3u8']);
+});
+
+test('VavoTV M3U parser normalizes categorized Vavoo playlist entries', () => {
+  const text = `#EXTM3U
+#EXTINF:-1 tvg-logo="https://logo.test/atv.png" group-title="Ulusal | RAW",ATV RAW (1)
+http://xbyte.lxi.be/vavo.php?ID=1
+#EXTINF:-1 group-title="4K TR",4K TR: ATV HD (1)
+http://xbyte.lxi.be/vavo.php?ID=2
+#EXTINF:-1 group-title="Spor | beIN Sports",BEIN SPORTS 1 HD (TURKEY) (1)
+http://xbyte.lxi.be/vavo.php?ID=3
+#EXTINF:-1 group-title="Spor | beIN Sports",BEIN SPORTS 1 [LIVE DURING EVENTS ONLY] (7)
+http://xbyte.lxi.be/vavo.php?ID=4
+#EXTINF:-1 group-title="4K TR",4K TR: TRT 4K (1)
+http://xbyte.lxi.be/vavo.php?ID=5
+#EXTINF:-1 group-title="Ulusal | 4K & UHD",TRT 4K (6)
+http://xbyte.lxi.be/vavo.php?ID=6
+#EXTINF:-1 group-title="Sinema | Cinemaximum",CINEMAXIMUM 1 ʜᴅ (1)
+http://xbyte.lxi.be/vavo.php?ID=7
+#EXTINF:-1 group-title="Haber | RAW",CNN T RK HD (1)
+http://xbyte.lxi.be/vavo.php?ID=8
+#EXTINF:-1 group-title="4K TR",4K TR: S NEMA TV 1001 HD (1)
+http://xbyte.lxi.be/vavo.php?ID=9
+`;
+  const cfg = {
+    id: 'vavotv', name: 'VavoTV Kategorili', format: 'm3u',
+    upgradeHttp: true, stripNamePrefixes: ['4K TR:'], maxPerChannel: 3,
+  };
+  const rows = parseM3UChannels(text, cfg);
+  assert.deepEqual(rows.map(r => r.name), [
+    'ATV', 'ATV', 'BEIN SPORTS 1', 'BEIN SPORTS 1', 'TRT 4K', 'TRT 4K', 'CINEMAXIMUM 1',
+    'CNN Türk', 'Sinema TV 1001',
+  ]);
+  assert.deepEqual(rows.map(r => r.key), [
+    'atv', 'atv', 'beinsports1', 'beinsports1', 'trt4k', 'trt4k', 'cinemaximum1',
+    'cnnturk', 'sinematv1001',
+  ]);
+  assert.deepEqual(rows[0].sources, [{ url: 'https://xbyte.lxi.be/vavo.php?ID=1', height: 0, provider: 'VavoTV Kategorili' }]);
+  assert.equal(rows[1].sources[0].height, 0, 'the 4K TR: catalog prefix does not mark every stream 4K');
+  assert.equal(rows[4].sources[0].height, 2160);
+  assert.deepEqual(rows[2].genres, ['spor']);
+  assert.deepEqual(rows[4].genres, []);
+  assert.equal(rows[0].poster, 'https://logo.test/atv.png');
+  assert.equal(rows[6].name, 'CINEMAXIMUM 1');
+  assert.deepEqual(rows[6].genres, ['sinema']);
+  assert.deepEqual(rows[7].genres, ['haber']);
+  assert.ok(rows.every(r => r.sources.every(s => s.url.startsWith('https://'))));
+
+  const parsed = parseServicePayloads(cfg, [text]);
+  assert.deepEqual(parsed.channels.map(c => c.name), ['ATV', 'BEIN SPORTS 1', 'CINEMAXIMUM 1', 'CNN Türk', 'Sinema TV 1001', 'TRT 4K']);
+  const atv = parsed.channels.find(c => c.key === 'atv');
+  assert.deepEqual(atv.sources.map(s => s.url), [
+    'https://xbyte.lxi.be/vavo.php?ID=1',
+    'https://xbyte.lxi.be/vavo.php?ID=2',
+  ]);
+  const bein = parsed.channels.find(c => c.key === 'beinsports1');
+  assert.deepEqual(bein.sources.map(s => s.url), [
+    'https://xbyte.lxi.be/vavo.php?ID=3',
+    'https://xbyte.lxi.be/vavo.php?ID=4',
+  ]);
+  assert.equal(parsed.channels.find(c => c.key === 'trt4k').sources.length, 2);
+});
+
+test('VavoTV runtime service config is registered with safe HTTPS upgrades', () => {
+  const config = JSON.parse(fs.readFileSync(new URL('../data/services.json', import.meta.url), 'utf8'));
+  const vavo = config.find(s => s.id === 'vavotv');
+  assert.ok(vavo);
+  assert.equal(vavo.format, 'm3u');
+  assert.equal(vavo.upgradeHttp, true);
+  assert.deepEqual(vavo.stripNamePrefixes, ['4K TR:']);
+  assert.ok(vavo.endpoints.some(url => url.startsWith('https://gist.githubusercontent.com/Realist33/7a2bfb5452cd155bf1b9c8132708c0eb/raw/')));
+  assert.equal(new Set(config.map(s => s.id)).size, config.length);
 });
 
 test('fetchService discovers playlists from a rendered page and falls back to configured endpoints', async () => {

@@ -14,22 +14,47 @@ export function namesKey(s) {
 const CHANNEL_ALIASES = new Map(Object.entries({
   trtspor2: 'trtsporyildiz',
   trt2kultursanat: 'trt2',
+  trt3: 'tbmm',
   trt3tbmm: 'tbmm',
   trt3tbmmtv: 'tbmm',
+  trtkurd: 'trtkurdi',
+  trttrk: 'trtturk',
+  trtmzk: 'trtmuzik',
+  trtocuk: 'trtcocuk',
+  trt4k: 'trt4k',
+  cnntrk: 'cnnturk',
+  habertrk: 'haberturk',
+  akt: 'akit',
+  bengtrk: 'benguturk',
+  dreamtrk: 'dreamturk',
+  powertrk: 'powerturk',
+  mnkago: 'minikago',
+  mnkaocuk: 'minikacocuk',
   alzahratvturkish: 'alzahratvturkic',
   ekolsports: 'ekolsport',
   a2tv: 'a2',
   discoveryid: 'investigationdiscovery',
   ntvhaber: 'ntv',
+  kanal360: '360',
+  bein1: 'beinsports1',
+  natgeo: 'nationalgeographic',
+  natgeowild: 'nationalgeographicwild',
 }));
 
-const QUALITY_TOKEN = '(?:2160|1440|1080|900|720|576|540|480|360|288|240)[pP]?|4K|UHD|FHD|HD\\+?|SD|RAW|H265|HEVC';
-const COUNTRY_TAG = 'Turkiye|Türkiye|Turkey|TÜRKİYE|UK|US|AR|NL|TR|DE|FR';
+const QUALITY_TOKEN = '(?:2160|1440|1080|900|720|576|540|480|360|288|240)[pP]?|4K|UHD|FHD|HD\\+?|SD|RAW|H\\.?265|HEVC|ʜᴅ|\\d+\\s*FPS';
+const COUNTRY_TAG = 'Turkiye|Türkiye|Turkey|TÜRKİYE|UK|US|AR|NL|TR|DE|FR|Germany|France';
 
 export function cleanChannelName(name) {
   let s = String(name ?? '').normalize('NFC').replace(/\s+/g, ' ').trim();
-  for (let i = 0; i < 6; i++) {
+  // TRT 4K and Kanal 360 are channel names, not quality suffixes.
+  const protectTrt4k = /^TRT\s+4K(?:\s|\(|\[|$)/i.test(s);
+  if (protectTrt4k) s = s.replace(/^TRT\s+4K/i, 'TRT\uE0004K');
+  const protectKanal360 = /^KANAL\s+360(?:\s|\(|\[|$)/i.test(s);
+  if (protectKanal360) s = s.replace(/^KANAL\s+360/i, 'KANAL\uE001360');
+  for (let i = 0; i < 8; i++) {
     const next = s
+      .replace(/\s*\(\d+\)\s*$/, '')
+      .replace(/\s+\[[^\]]*\]\s*$/, '')
       .replace(new RegExp(`\\s*[([][^)\\]]*(?:\\b(?:${QUALITY_TOKEN}|Geo-blocked|Not 24\\/7|${COUNTRY_TAG})\\b)[^)\\]]*[)\\]]\\s*$`, 'i'), '')
       .replace(new RegExp(`\\s+(?:${QUALITY_TOKEN}|Geo-blocked|Not 24\\/7|${COUNTRY_TAG})\\s*$`, 'i'), '')
       .replace(/Ⓖ/g, '')
@@ -37,6 +62,8 @@ export function cleanChannelName(name) {
     if (next === s) break;
     s = next;
   }
+  if (protectTrt4k) s = s.replace('\uE000', ' ');
+  if (protectKanal360) s = s.replace('\uE001', ' ');
   return s || String(name ?? '').trim();
 }
 
@@ -48,6 +75,8 @@ export function channelStem(name) {
   // Keep short names like ATV/NTV intact; they are not "<brand> TV".
   const withoutTv = cleaned.length > 3 ? cleaned.replace(/(?:\s+TV|TV)$/i, '').trim() : cleaned;
   const key = namesKey(withoutTv || cleaned || name);
+  const exxen = key.match(/^exxen(?:tv)?spor(s)?(\d+)$/);
+  if (exxen) return 'exxensports' + exxen[2];
   return CHANNEL_ALIASES.get(key) || key;
 }
 
