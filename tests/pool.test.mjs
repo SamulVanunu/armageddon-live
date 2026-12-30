@@ -342,7 +342,7 @@ test('poolStatus reports lanes, genres, health and providers without leaking URL
   assert.equal(detailed.channelsList.length, 4);
   assert.ok(!/https?:|m3u8|"url"|secret/i.test(JSON.stringify(detailed)));
   const a = detailed.channelsList.find(c => c.key === 'direct-a');
-  assert.deepEqual(a.lanes, { direct: 2, discover: true, publisher: false, tvvoo: 1 });
+  assert.deepEqual(a.lanes, { direct: 2, discover: true, publisher: false, service: 0, tvvoo: 1 });
   assert.deepEqual(a.sources.map(s => [s.provider, s.status, s.score]), [['P', 'healthy', 94], ['Q', 'dead', 35]]);
   assert.deepEqual(a.sources.map(s => s.failures), [0, 3]);
 });

@@ -2,15 +2,17 @@
 
 BEYOND LIMITS — ASP BOT / Nuvio integration prototype.
 
-This independent project targets a Stremio-compatible addon for Nuvio. Only explicitly authorized streams may be exported. Provider discovery is separate from approval. No live stream testing or deployment is enabled.
+This independent project targets a Stremio-compatible addon for Nuvio. Provider discovery is separate from approval. Runtime service catalogs are fetched, refreshed and health-checked by the Worker's Durable Objects; stream URLs are never exposed in public status endpoints.
 
 ## Planned architecture
-- `data/providers.json`: provider research registry
+- `data/providers.json`: research registry
+- `data/services.json`: runtime service endpoints, formats and refresh intervals
 - `data/channels.json`: approved channel registry
 - `scripts/build.mjs`: static addon generator
 - `docs/`: generated static addon files for optional GitHub Pages hosting
 - `scripts/pool.mjs`: advanced broadcast pool index, scoring and ranking
-- `worker.mjs`: Cloudflare Worker addon (direct feeds, D-Smart, TvVoo and pool)
+- `scripts/services.mjs`: service catalog parsers, normalizers and fetchers
+- `worker.mjs`: Cloudflare Worker addon (direct feeds, D-Smart, TvVoo, runtime services and pool)
 
 Nuvio compatibility and hosting must be verified before release.
 
@@ -20,24 +22,48 @@ Nuvio compatibility and hosting must be verified before release.
 
 ### Lanes
 
-Each pool entry tracks up to four source lanes:
+Each pool entry tracks five source lanes:
 
 | Lane | Source | Base score |
 | --- | --- | --- |
 | `direct` | Curated CDN sources in `data/direct-tr.json` | 5 |
 | `discover` | Streams discovered from a channel's publisher page and host rules | 4 |
 | `publisher` | Official publisher-page stream for supported channels | 4 |
+| `service` | Runtime-fetched third-party service catalogs (`data/services.json`) | 3 |
 | `tvvoo` | TvVoo/Vavoo backup resolved through the existing TvVoo origin | 2 |
 
-Direct channels, D-Smart listings and sports groups are merged when they match by direct feed, TvVoo backup or normalized channel name. The direct source name and poster win; missing posters are filled from listings or groups.
+Direct channels, D-Smart listings, sports groups and runtime service channels are merged when they match by direct feed, TvVoo backup or normalized channel name (quality/decoration suffixes stripped). The direct source name and poster win; missing posters and genre hints are filled from services and listings. Service sources are deduplicated against direct URLs.
 
 Canonical keys:
 
 - direct channel: `direct-<slug>` (same key as the legacy live shelf)
 - listing-only channel: `ds-<slug>`
 - group-only channel: `g-<normalized-name>`
+- service-only channel: `svc-<normalized-name>`
 
 Pool IDs are `asp:pool:<key>` on the main addon and `vavoo_pool_<key>` on the TvVoo addon.
+
+### Runtime services and automatic refresh
+
+`data/services.json` configures the runtime service catalog lane:
+
+| Service | Format | Refresh | Max sources/channel |
+| --- | --- | --- | --- |
+| IPTV-org | M3U (country + language lists) | 30 min | 3 |
+| Free-TV | M3U | 60 min | 2 |
+| IPTV Nexus | JSON API with upstream health/quality | 30 min | 3 |
+| Umut IPTV | JSON | 60 min | 2 |
+| USA TV Next | Stremio catalog JSON | 180 min | 3 |
+| Anthology | M3U with `tvg-backup` resilience hints (non-stream embed hosts excluded) | 45 min | 3 |
+
+All service adapters keep only public HTTPS URLs (credentials, nonstandard ports, private/local hosts and insecure HTTP are rejected), strip quality decorations from channel names, map provider categories to pool genres and cap sources per channel. IPTV Nexus honors upstream online ranking, drops blocked streams and preserves its source order; USA TV Next and Anthology preserve catalog order. Anthology adds `tvg-backup` entries as additional sources; embed-only hosts (YouTube, kool.ws) and dead mirror hosts are skipped via `excludeHosts`. Service health checks follow public HTTPS cross-host redirects (common on CDN redirectors) while rejecting private/local/non-HTTPS hops.
+
+The `sources-v1` Durable Object stores one normalized snapshot per service plus channel health rows in SQLite. The `*/2 * * * *` cron and the 150-second alarm keep it running:
+
+- A service is refreshed when its `refreshMinutes` interval is due; failures retry after 5 minutes and keep the previous cached snapshot instead of dropping channels.
+- Failed or removed services are reflected in `refresh.providers` (`ok`, `error`); removed cache rows and health rows are pruned.
+- Health checks verify playable HLS/MPEG-TS media, record latency and consecutive failures, and update 8 channels per scan (roughly a 3-hour full cycle at current catalog size, inside the 6-hour freshness window). A refresh pass skips health checks to keep subrequest budgets bounded.
+- Service health feeds the same provider rates, circuit breaker and stream ranking as direct lanes. Service candidates are labelled `Servis • <provider> • <height>`.
 
 ### Scoring and rotation
 
@@ -47,7 +73,7 @@ Each candidate gets a 0–100 score built from five parts:
 - **Quality (0–25):** `1080p+` `25`, `720p` `21`, `576p` `17`, `480p` `13`, `360p` `8`, `240p` `4`; unknown `12`. Height is read from the source metadata, label or URL when available.
 - **Provider reliability (0–15):** `round(15 × Laplace rate)` where `rate = (healthy + 0.5 × degraded + 1) / (checked + 2)` across fresh monitor rows; unknown providers default to `0.5`.
 - **Latency (0–10):** measured only for healthy checks: `≤150ms` `10`, `≤300ms` `9`, `≤600ms` `7`, `≤1200ms` `4`, `≤2500ms` `2`, slower `0`; healthy without a latency sample `8`; everything else `4`.
-- **Lane preference (0–5):** direct `5`, discover/publisher `4`, TvVoo `2`.
+- **Lane preference (0–5):** direct `5`, discover/publisher `4`, service `3`, TvVoo `2`.
 
 Ranking rules:
 
@@ -62,12 +88,12 @@ The pool is exposed by `worker.mjs`; all legacy routes and IDs keep working.
 
 - `GET /catalog/tv/asp-pool/genre=&search=&skip=.json` — pool catalog (`genre` accepts genre ids or Turkish names such as `Spor`, `Haber`, `Çocuk`). Extras work both as Stremio path segments (`/catalog/tv/asp-pool/genre=Spor&skip=0.json`) and as query parameters (`/catalog/tv/asp-pool.json?genre=Spor&skip=0`). The TvVoo-prefixed route is `/tvvoo/catalog/tv/asp-pool...`.
 - `GET /meta/tv/asp%3Apool%3A<key>.json` — channel metadata, genres and video entry.
-- `GET /stream/tv/asp%3Apool%3A<key>.json` — ranked streams from every available lane. Direct/publisher streams are labelled `Direkt • <provider>` with the height appended when the provider label does not already include it; TvVoo streams keep their original names. The `X-Source-Status` header reports TvVoo fetch status (`none` when the channel has no TvVoo backup).
-- `GET /pool-status.json` — URL-free pool summary: lane counts, genres, health totals and per-provider reliability/latency. Add `?details` to include per-channel source scores (still URL-free).
-- `GET /health` — now includes `pool.channels` and `pool.providers`.
+- `GET /stream/tv/asp%3Apool%3A<key>.json` — ranked streams from every available lane. Direct/publisher streams are labelled `Direkt • <provider>` and service streams `Servis • <provider>`, with the height appended when the provider label does not already include it; TvVoo streams keep their original names. The `X-Source-Status` header reports TvVoo fetch status (`none` when the channel has no TvVoo backup).
+- `GET /pool-status.json` — URL-free pool summary: lane counts (including `lanes.service`), genres, health totals, per-provider reliability/latency and `services` refresh state (provider ok/error, counts, timestamps). Add `?details` to include per-channel source scores (still URL-free).
+- `GET /health` — includes `pool.channels`, `pool.providers` and a URL-free `services` summary (`configured`, `cached`, `ok`, `failed`, `refreshedAt`, `checkedAt`).
 
-Stream URLs are never included in status endpoints. Monitor checks now record `latencyMs` per source so the latency component has data.
+Stream URLs are never included in status endpoints. Monitor and service checks record `latencyMs` per source so the latency component has data.
 
 ### Tests
 
-`node --test tests/*.test.mjs` covers pool merging, canonical keys, genre classification, filtering, scoring, provider rates, URL dedupe, circuit breaking, 10-minute tie rotation, URL-free status output, real-data merges, mocked TvVoo/publisher resolution and the Worker pool/legacy routes.
+`node --test tests/*.test.mjs` covers pool merging, canonical keys, genre classification, filtering, scoring, provider rates, URL dedupe, circuit breaking, 10-minute tie rotation, URL-free status output, real-data merges, service lane merging, service parsers/fetchers (including M3U backup attributes and host exclusions), SQLite Durable Object refresh/health/redirect/retry/pruning behavior, mocked TvVoo/publisher resolution and the Worker pool/legacy routes.

@@ -1,0 +1,80 @@
+[
+  {
+    "id": "iptv-org",
+    "name": "IPTV-org",
+    "homepage": "https://github.com/iptv-org/iptv",
+    "format": "m3u",
+    "endpoints": [
+      "https://iptv-org.github.io/iptv/countries/tr.m3u",
+      "https://iptv-org.github.io/iptv/languages/tur.m3u"
+    ],
+    "refreshMinutes": 30,
+    "maxPerChannel": 3
+  },
+  {
+    "id": "free-tv",
+    "name": "Free-TV",
+    "homepage": "https://github.com/Free-TV/IPTV",
+    "format": "m3u",
+    "endpoints": [
+      "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_turkey.m3u8"
+    ],
+    "refreshMinutes": 60,
+    "maxPerChannel": 2
+  },
+  {
+    "id": "iptv-nexus",
+    "name": "IPTV Nexus",
+    "homepage": "https://github.com/dearbulut/iptv",
+    "format": "iptv-nexus",
+    "endpoints": [
+      "https://dearbulut.github.io/iptv/api/v1/by-country/tr.json"
+    ],
+    "refreshMinutes": 30,
+    "maxPerChannel": 3,
+    "preserveSourceOrder": true
+  },
+  {
+    "id": "umut-iptv",
+    "name": "Umut IPTV",
+    "homepage": "https://github.com/umutderler66/turkiye-iptv-m3u-m3u8",
+    "format": "umut-iptv",
+    "endpoints": [
+      "https://raw.githubusercontent.com/umutderler66/turkiye-iptv-m3u-m3u8/main/channels.json"
+    ],
+    "refreshMinutes": 60,
+    "maxPerChannel": 2
+  },
+  {
+    "id": "usa-tv-next",
+    "name": "USA TV Next",
+    "homepage": "https://github.com/yowmamasita/usa-tv-next",
+    "format": "usa-tv-next",
+    "endpoints": [
+      "https://raw.githubusercontent.com/yowmamasita/usa-tv-next/main/catalog/tv/all.json"
+    ],
+    "refreshMinutes": 180,
+    "maxPerChannel": 3,
+    "preserveSourceOrder": true
+  },
+  {
+    "id": "anthology",
+    "name": "Anthology",
+    "homepage": "https://falsisdev.github.io/anthology/stremio/manifest.json",
+    "format": "m3u",
+    "endpoints": [
+      "https://raw.githubusercontent.com/falsisdev/anthology/main/providers/M3U/Liste/canli.m3u"
+    ],
+    "excludeHosts": [
+      "kool.ws",
+      "www.youtube.com",
+      "youtube.com",
+      "m.youtube.com",
+      "youtu.be",
+      "andro.evrenesoglu255.click"
+    ],
+    "refreshMinutes": 45,
+    "maxPerChannel": 3,
+    "preserveSourceOrder": true
+  }
+]

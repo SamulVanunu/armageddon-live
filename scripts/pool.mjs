@@ -9,6 +9,20 @@ export function namesKey(s) {
   return String(s ?? '').toLowerCase().replace(/ı/g, 'i').normalize('NFD').replace(/[^a-z0-9]/g, '');
 }
 
+function channelStem(name) {
+  let s = String(name ?? '').normalize('NFC').replace(/\s+/g, ' ').trim();
+  for (let i = 0; i < 4; i++) {
+    const next = s
+      .replace(/\s*[([][^)\]]*(?:\b(?:2160|1080|720|576|480|360|240)[pP]?\b|\b4K\b|\bUHD\b|Geo-blocked|Not 24\/7|FHD|HD|SD)[^)\]]*[)\]]\s*$/i, '')
+      .replace(/\s+(?:(?:2160|1080|720|576|480|360|240)[pP]?|4K|UHD|FHD|HD\+?|SD|RAW|H265|HEVC)\s*$/i, '')
+      .replace(/Ⓖ/g, '')
+      .trim();
+    if (next === s) break;
+    s = next;
+  }
+  return namesKey(s || name);
+}
+
 // Terms are normalized substrings; a leading "=" means an exact stem match.
 export const GENRES = [
   { id: 'spor', name: 'Spor', terms: ['spor', 'sport', 'nba', 'fbtv', 'tjktv'] },
@@ -54,12 +68,20 @@ export function qualityScore(height) {
   return 12;
 }
 
-const LANE_BASE = { direct: 5, discover: 4, publisher: 4, tvvoo: 2 };
-export const LANE_ORDER = { direct: 0, discover: 1, publisher: 2, tvvoo: 3 };
+const LANE_BASE = { direct: 5, discover: 4, publisher: 4, service: 3, tvvoo: 2 };
+export const LANE_ORDER = { direct: 0, discover: 1, publisher: 2, service: 3, tvvoo: 4 };
+
+function addGenreHints(entry, hints) {
+  const wanted = new Set((Array.isArray(hints) ? hints : []).filter(id => id && id !== 'genel' && GENRES.some(g => g.id === id)));
+  if (!wanted.size) return;
+  if (entry.genres.length === 1 && entry.genres[0] === 'genel') entry.genres = [];
+  for (const id of wanted) if (!entry.genres.includes(id)) entry.genres.push(id);
+  entry.genres.sort((a, b) => GENRES.findIndex(g => g.id === a) - GENRES.findIndex(g => g.id === b));
+}
 
 // Build one canonical channel per broadcast, merging direct CDN sources,
-// publisher-discovery pages, page scrapers and TvVoo/Vavoo backups.
-export function buildPool({ direct = [], listings = [], groups = [], publisherSlugs = [] } = {}) {
+// publisher-discovery pages, page scrapers, runtime services and TvVoo/Vavoo backups.
+export function buildPool({ direct = [], listings = [], groups = [], publisherSlugs = [], services = [] } = {}) {
   const channels = [];
   const byKey = new Map();
   const byDirectId = new Map();
@@ -73,7 +95,7 @@ export function buildPool({ direct = [], listings = [], groups = [], publisherSl
     genres: classifyGenres(name), origin,
     directId: null, listingSlug: null, groupName: null, liveKey: null,
     backup: null, trial: false,
-    lanes: { direct: [], discover: null, publisher: null, tvvoo: [] },
+    lanes: { direct: [], discover: null, publisher: null, service: [], tvvoo: [] },
   });
   const add = entry => { channels.push(entry); byKey.set(entry.key, entry); };
   const link = (map, key, entry) => { if (key != null && key !== '' && !map.has(key)) map.set(key, entry); };
@@ -138,16 +160,46 @@ export function buildPool({ direct = [], listings = [], groups = [], publisherSl
     link(byLiveKey, liveKey, entry);
   }
 
+  for (const svc of services || []) {
+    if (!svc || typeof svc.id !== 'string' || !Array.isArray(svc.channels)) continue;
+    for (const ch of svc.channels) {
+      if (!ch || typeof ch.name !== 'string' || !Array.isArray(ch.sources) || !ch.sources.length) continue;
+      const stem = channelStem(ch.name);
+      if (!stem) continue;
+      let entry = byStem.get(stem);
+      if (!entry) {
+        entry = makeEntry('svc-' + stem, ch.name, ch.poster, 'service');
+        add(entry);
+        link(byStem, stem, entry);
+      }
+      if (!entry.poster && typeof ch.poster === 'string' && ch.poster) entry.poster = ch.poster;
+      addGenreHints(entry, ch.genres);
+      for (const s of ch.sources) {
+        if (!s || typeof s.url !== 'string' || !s.url) continue;
+        if (entry.lanes.direct.some(x => x.url === s.url) || entry.lanes.service.some(x => x.url === s.url)) continue;
+        entry.lanes.service.push({
+          url: s.url,
+          provider: s.provider || svc.name || 'Servis',
+          height: Number(s.height) || inferHeight(s.url),
+          lane: 'service',
+          service: svc.id,
+          serviceName: svc.name || svc.id,
+          ...(s.stream && typeof s.stream === 'object' ? { stream: s.stream } : {}),
+        });
+      }
+    }
+  }
+
   for (const slug of publisherSlugs || []) {
     if (typeof slug !== 'string' || !slug) continue;
     const entry = byListingSlug.get(slug) || byDirectId.get('asp:direct-' + slug) || null;
     if (entry) entry.lanes.publisher = slug;
   }
 
-  const richness = e => e.lanes.direct.length * 10 + (e.lanes.tvvoo.length ? 4 : 0) + (e.lanes.publisher ? 2 : 0) + (e.lanes.discover ? 1 : 0);
+  const richness = e => e.lanes.direct.length * 10 + e.lanes.service.length * 3 + (e.lanes.tvvoo.length ? 4 : 0) + (e.lanes.publisher ? 2 : 0) + (e.lanes.discover ? 1 : 0);
   for (const entry of channels) {
     entry.backup = entry.lanes.tvvoo[0] || null;
-    entry.sourceCount = entry.lanes.direct.length + (entry.lanes.discover ? 1 : 0) + (entry.lanes.publisher ? 1 : 0) + (entry.lanes.tvvoo.length ? 1 : 0);
+    entry.sourceCount = entry.lanes.direct.length + entry.lanes.service.length + (entry.lanes.discover ? 1 : 0) + (entry.lanes.publisher ? 1 : 0) + (entry.lanes.tvvoo.length ? 1 : 0);
   }
   channels.sort((a, b) => richness(b) - richness(a) || a.name.localeCompare(b.name, 'tr'));
 
@@ -292,21 +344,23 @@ export function poolStatus(pool, state, { now = Date.now(), details = false } = 
   const { byUrl } = buildStateIndex(state, now);
   const rates = providerRates(state, now);
   const providers = new Map();
-  const laneChannels = { direct: 0, discover: 0, publisher: 0, tvvoo: 0 };
+  const laneChannels = { direct: 0, discover: 0, publisher: 0, service: 0, tvvoo: 0 };
   const sourceStates = { healthy: 0, degraded: 0, dead: 0, unchecked: 0 };
   const channelStates = { healthy: 0, degraded: 0, dead: 0, cold: 0 };
   let directSources = 0;
+  let serviceSources = 0;
   const list = [];
 
   for (const entry of pool.channels) {
     if (entry.lanes.direct.length) laneChannels.direct++;
     if (entry.lanes.discover) laneChannels.discover++;
     if (entry.lanes.publisher) laneChannels.publisher++;
+    if (entry.lanes.service.length) laneChannels.service++;
     if (entry.lanes.tvvoo.length) laneChannels.tvvoo++;
     let bestRank = -1;
     const detailSources = [];
 
-    const evaluate = (candidate, auto) => {
+    const evaluate = (candidate, lane) => {
       const rec = byUrl.get(candidate.url);
       const fresh = !!(rec && rec.fresh);
       const failures = fresh ? rec.failures : null;
@@ -321,7 +375,6 @@ export function poolStatus(pool, state, { now = Date.now(), details = false } = 
         if (status === 'healthy' && rec.latencyMs != null) { p.latencySum += rec.latencyMs; p.latencyN++; }
       }
       providers.set(provider, p);
-      const lane = auto ? 'discover' : 'direct';
       const scored = scoreCandidate({
         provider, height: candidate.height, lane,
         failures: failures ?? undefined,
@@ -334,24 +387,31 @@ export function poolStatus(pool, state, { now = Date.now(), details = false } = 
       });
       return { status, score: scored.score };
     };
+    const rankOf = status => ({ healthy: 3, degraded: 2, unchecked: 1, dead: 0 }[status]);
 
     for (const s of entry.lanes.direct) {
       directSources++;
-      const r = evaluate(s, false);
-      const rank = { healthy: 3, degraded: 2, unchecked: 1, dead: 0 }[r.status];
+      const r = evaluate(s, 'direct');
+      const rank = rankOf(r.status);
       if (rank > bestRank) bestRank = rank;
     }
     const row = entry.directId ? state?.rows?.[entry.directId] : null;
     if (row && Array.isArray(row.sources)) {
       for (const s of row.sources) {
         if (!s || !s.auto || typeof s.url !== 'string') continue;
-        const r = evaluate({ url: s.url, provider: s.provider || 'Yayıncı', height: Number(s.height) || inferHeight(s.url) }, true);
-        const rank = { healthy: 3, degraded: 2, unchecked: 1, dead: 0 }[r.status];
+        const r = evaluate({ url: s.url, provider: s.provider || 'Yayıncı', height: Number(s.height) || inferHeight(s.url) }, 'discover');
+        const rank = rankOf(r.status);
         if (rank > bestRank) bestRank = rank;
       }
     }
+    for (const s of entry.lanes.service) {
+      serviceSources++;
+      const r = evaluate(s, 'service');
+      const rank = rankOf(r.status);
+      if (rank > bestRank) bestRank = rank;
+    }
 
-    if (!entry.lanes.direct.length) channelStates.cold++;
+    if (!entry.lanes.direct.length && !entry.lanes.service.length) channelStates.cold++;
     else if (bestRank === 3) channelStates.healthy++;
     else if (bestRank === 2) channelStates.degraded++;
     else if (bestRank === 0) channelStates.dead++;
@@ -362,7 +422,8 @@ export function poolStatus(pool, state, { now = Date.now(), details = false } = 
         key: entry.key, name: entry.name, origin: entry.origin, genres: entry.genres,
         lanes: {
           direct: entry.lanes.direct.length, discover: !!entry.lanes.discover,
-          publisher: !!entry.lanes.publisher, tvvoo: entry.lanes.tvvoo.length,
+          publisher: !!entry.lanes.publisher, service: entry.lanes.service.length,
+          tvvoo: entry.lanes.tvvoo.length,
         },
         sources: detailSources,
       });
@@ -388,6 +449,23 @@ export function poolStatus(pool, state, { now = Date.now(), details = false } = 
     };
   }).sort((a, b) => b.sources - a.sources || a.provider.localeCompare(b.provider, 'tr'));
 
+  const toIso = value => {
+    const n = Number(value);
+    return Number.isFinite(n) && n > 0 ? new Date(n).toISOString() : null;
+  };
+  const refresh = state?.serviceRefresh && typeof state.serviceRefresh === 'object' ? state.serviceRefresh : null;
+  const serviceProviders = refresh ? Object.values(refresh.providers || {}).map(p => ({
+    id: String(p.id || ''),
+    name: String(p.name || p.id || 'Servis'),
+    ok: p.ok === true,
+    error: p.error || null,
+    channels: Number(p.channels) || 0,
+    sources: Number(p.sources) || 0,
+    fetchedAt: toIso(p.fetchedAt),
+    updatedAt: typeof p.updatedAt === 'string' ? p.updatedAt : null,
+    warnings: Array.isArray(p.warnings) ? p.warnings.length : 0,
+  })).sort((a, b) => a.name.localeCompare(b.name, 'tr')) : [];
+
   const status = {
     updated: state?.updated || null,
     generatedAt: new Date(now).toISOString(),
@@ -397,11 +475,19 @@ export function poolStatus(pool, state, { now = Date.now(), details = false } = 
       direct: { channels: laneChannels.direct, sources: directSources },
       discover: { channels: laneChannels.discover },
       publisher: { channels: laneChannels.publisher },
+      service: { channels: laneChannels.service, sources: serviceSources },
       tvvoo: { channels: laneChannels.tvvoo },
     },
     genres: pool.genres.map(g => ({ id: g.id, name: g.name, channels: genreCounts.get(g.id) || 0 })),
     health: { channels: channelStates, sources: sourceStates },
     providers: providerRows,
+    services: {
+      updated: state?.serviceUpdated || null,
+      refreshedAt: toIso(refresh?.refreshedAt),
+      checkedAt: toIso(refresh?.checkedAt),
+      batchSize: Number(refresh?.batchSize) || null,
+      providers: serviceProviders,
+    },
   };
   if (details) status.channelsList = list;
   return status;

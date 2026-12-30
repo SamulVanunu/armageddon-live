@@ -1,7 +1,9 @@
 import artwork from './data/channel-art.json' with { type: 'json' };
 import channels from './data/channels.json' with { type: 'json' };
 import direct from './data/direct-tr.json' with { type: 'json' };
-import { buildPool, inferHeight, namesKey, poolStatus, providerRates, rankCandidates, selectPool } from './scripts/pool.mjs';
+import serviceConfig from './data/services.json' with { type: 'json' };
+import { buildPool, buildStateIndex, inferHeight, namesKey, poolStatus, providerRates, rankCandidates, selectPool } from './scripts/pool.mjs';
+import { fetchService } from './scripts/services.mjs';
 const approved=channels.filter(c=>c.approved===true&&typeof c.rightsEvidence==='string'&&c.rightsEvidence.startsWith('https://')&&/^asp:[a-z0-9-]+$/.test(c.id));
 const manifest={id:'io.armageddon.live',version:'0.9.2',name:'ARMAGEDDON LIVE',description:'Türkiye • Doğrudan yayınlar ve TvVoo',resources:['catalog','meta','stream'],types:['tv'],idPrefixes:['asp:'],catalogs:[{type:'tv',id:'asp-live',name:'ARMAGEDDON LIVE'},{type:'tv',id:'asp-direct',name:'Türkiye • Doğrudan',extra:[{name:'search'},{name:'skip'}]}]};
 const meta=c=>({id:c.id,type:'tv',name:c.name,...(c.poster?{poster:c.poster}:{})});
@@ -47,22 +49,24 @@ function external(path){
 }
 
 const registry=env=>env.CHECKS.get(env.CHECKS.idFromName('tr-v1'));
-function allowed(next,host){
+const sourceStore=env=>env.CHECKS.get(env.CHECKS.idFromName('sources-v1'));
+const SOURCE_BATCH=8;
+const SOURCE_SCAN_GAP_MS=90*1000;
+const SOURCE_FALLBACK_REFRESH_MS=30*60*1000;
+const SOURCE_RETRY_MS=5*60*1000;
+function allowed(next){
  if(next.protocol!=='https:'||next.port||next.username||next.password)return false;
- const h=next.hostname;
- return h===host||(
-  (host.endsWith('.taksimbilisim.com')&&/^edge[0-9]+[.]taksimbilisim[.]com$/.test(h))||
-  (host.endsWith('.netmedya.net')&&/^live[0-9]+[.]netmedya[.]net$/.test(h))||
-  (host.endsWith('.daioncdn.net')&&h===host.replace('.daioncdn.net','-live.daioncdn.net'))||
-  (host==='live.al-zahratv.com'&&h==='ak.imamhussein.live')||
-  (host==='www.bloomberg.com'&&h==='liveprodeuwest.akamaized.net'));
+ const h=next.hostname.toLowerCase().replace(/\.$/,'');
+ if(!h||h==='localhost'||h.endsWith('.localhost')||h.endsWith('.local')||h.endsWith('.internal')||h.endsWith('.home.arpa'))return false;
+ if(h.includes(':')||/^\d+(?:\.\d+){3}$/.test(h)||h.startsWith('['))return false;
+ return h.includes('.');
 }
 async function readPart(url,limit,info=null,depth=0){
  const r=await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(6500),headers:{'Cache-Control':'no-cache'}});
  if(info&&depth<2&&[301,302,303,307,308].includes(r.status)&&r.headers.has('location')){
   await r.body?.cancel();
   const next=new URL(r.headers.get('location'),url);
-  if(!allowed(next,info.host))throw Error('redirect');
+  if(!allowed(next))throw Error('redirect');
   info.url=next.href;
   return readPart(next.href,limit,info,depth+1);
  }
@@ -82,7 +86,7 @@ async function playsInner(url,report={}){
   const host=new URL(url).hostname;
   for(let step=0;step<4;step++){
    report.step=step+1;
-   const info={host,url};
+   const info={url};
    const b=await readPart(url,host.endsWith('.medya.trt.com.tr')&&url.includes('m3u8')?1600000:65536,info);
    url=info.url;
    if(b.length>4096&&[0,188,376,564,752].every(i=>b[i]===71))return true;
@@ -93,13 +97,13 @@ async function playsInner(url,report={}){
    const link=body.includes('#EXTINF:')?lines.at(-2)||lines[0]:lines[0];
    if(!link)return fail('empty-playlist');
    const next=new URL(link,url);
-   if(!allowed(next,host))return fail('unapproved-host');
+   if(!allowed(next))return fail('unapproved-host');
    url=next.href;
   }
  }catch(e){return fail(/^(http-\d+|redirect)$/.test(e.message)?e.message:['TimeoutError','AbortError'].includes(e.name)?'timeout':'network')}
  return fail('playlist-depth');
 }
-async function plays(url,report={}){
+export async function plays(url,report={}){
  const started=Date.now();
  const ok=await playsInner(url,report);
  report.latencyMs=Date.now()-started;
@@ -184,9 +188,128 @@ async function scanRegion(db,r){
  const stats=q("SELECT count(*) total,count(result) checked,count(CASE WHEN result='media' THEN 1 END) media,count(CASE WHEN result LIKE 'links-only%' THEN 1 END) linksOnly,min(t) oldest FROM tv")[0];
  await db.put('summary',{region:r,sync,error,batch,updated:Date.now(),...stats});
 }
+function sourceRefreshMs(svc){
+ const minutes=Number(svc?.refreshMinutes);
+ return Number.isFinite(minutes)&&minutes>0?minutes*60000:SOURCE_FALLBACK_REFRESH_MS;
+}
+function sourceRefreshDue(svc,prev,now){
+ if(!prev||!Number(prev.fetchedAt))return true;
+ const gap=prev.ok===false?Math.min(sourceRefreshMs(svc),SOURCE_RETRY_MS):sourceRefreshMs(svc);
+ return now-Number(prev.fetchedAt)>=gap;
+}
+function safeSourceError(e){
+ const message=String(e?.message||'');
+ return /^(http-\d+|timeout|fetch-failed|parse-failed|empty|invalid-endpoint|too-large)$/.test(message)?message:'fetch-failed';
+}
+function ensureSourceSchema(db){
+ db.sql.exec('CREATE TABLE IF NOT EXISTS service_cache(id TEXT PRIMARY KEY,data TEXT)');
+ db.sql.exec('CREATE TABLE IF NOT EXISTS source_checks(k TEXT PRIMARY KEY,t INTEGER,data TEXT)');
+}
+function cachedSourceServices(db){
+ const out=[];
+ for(const row of db.sql.exec('SELECT data FROM service_cache ORDER BY id').toArray()){
+  try{
+   const svc=JSON.parse(row.data);
+   if(svc&&typeof svc.id==='string'&&Array.isArray(svc.channels))out.push(svc);
+  }catch{}
+ }
+ return out;
+}
+function sourceStateFromDb(db,meta){
+ ensureSourceSchema(db);
+ const rows={};
+ for(const row of db.sql.exec('SELECT k,data FROM source_checks').toArray()){
+  try{rows[row.k]=JSON.parse(row.data)}catch{}
+ }
+ const checkedAt=Number(meta.checkedAt)||0;
+ return {
+  updated:checkedAt?new Date(checkedAt).toISOString():null,
+  refreshedAt:Number(meta.refreshedAt)||0,
+  version:Number(meta.version)||0,
+  refresh:{refreshedAt:Number(meta.refreshedAt)||0,checkedAt,batchSize:SOURCE_BATCH,providers:meta.providers||{}},
+  services:cachedSourceServices(db),
+  rows,
+ };
+}
+async function scanSources(db){
+ ensureSourceSchema(db);
+ const now=Date.now();
+ const meta=(await db.get('sources:meta'))||{version:0,refreshedAt:0,checkedAt:0,providers:{}};
+ const configured=new Set(serviceConfig.map(svc=>svc.id));
+ for(const row of db.sql.exec('SELECT id FROM service_cache').toArray())if(!configured.has(row.id))db.sql.exec('DELETE FROM service_cache WHERE id=?',row.id);
+ const providers={};
+ for(const [id,p] of Object.entries(meta.providers||{}))if(configured.has(id))providers[id]=p;
+ let refreshed=false;
+ const due=serviceConfig.filter(svc=>sourceRefreshDue(svc,providers[svc.id],now));
+ if(due.length){
+  const results=await Promise.all(due.map(async svc=>{
+   try{return {svc,data:await fetchService(svc)}}catch(e){return {svc,error:safeSourceError(e)}}
+  }));
+  for(const {svc,data,error} of results){
+   const prev=providers[svc.id]||{};
+   if(data){
+    const cache={id:data.id,name:data.name,homepage:data.homepage,fetchedAt:data.fetchedAt,updatedAt:data.updatedAt,channels:data.channels};
+    db.sql.exec('INSERT INTO service_cache(id,data) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data',svc.id,JSON.stringify(cache));
+    providers[svc.id]={id:svc.id,name:svc.name,fetchedAt:data.fetchedAt,updatedAt:data.updatedAt||null,ok:true,error:null,channels:data.stats.channels,sources:data.stats.sources,warnings:data.stats.errors};
+    refreshed=true;
+   }else{
+    providers[svc.id]={id:svc.id,name:svc.name,fetchedAt:now,updatedAt:prev.updatedAt||null,ok:false,error:error||'fetch-failed',channels:prev.channels||0,sources:prev.sources||0,warnings:Array.isArray(prev.warnings)?prev.warnings:[]};
+   }
+  }
+  if(refreshed){meta.refreshedAt=now;meta.version=(Number(meta.version)||0)+1;}
+ }
+ meta.providers=providers;
+
+ const targets=[];
+ for(const svc of cachedSourceServices(db))for(const ch of svc.channels||[]){
+  if(ch?.key&&Array.isArray(ch.sources)&&ch.sources.length)targets.push({healthKey:'svc:'+svc.id+':'+ch.key,serviceId:svc.id,channel:ch});
+ }
+ const validKeys=new Set(targets.map(t=>t.healthKey));
+ for(const row of db.sql.exec('SELECT k FROM source_checks').toArray())if(!validKeys.has(row.k))db.sql.exec('DELETE FROM source_checks WHERE k=?',row.k);
+
+ if(!refreshed&&now-(Number(meta.checkedAt)||0)>=SOURCE_SCAN_GAP_MS&&targets.length){
+  const seen=new Map(db.sql.exec('SELECT k,t FROM source_checks').toArray().map(row=>[row.k,Number(row.t)||0]));
+  targets.sort((a,b)=>(seen.get(a.healthKey)||0)-(seen.get(b.healthKey)||0)||a.healthKey.localeCompare(b.healthKey));
+  const batch=targets.slice(0,SOURCE_BATCH);
+  await Promise.all(batch.map(async target=>{
+   const previousRow=db.sql.exec('SELECT data FROM source_checks WHERE k=?',target.healthKey).toArray()[0];
+   let old=null;
+   try{old=previousRow?JSON.parse(previousRow.data):null}catch{}
+   const oldSources=Array.isArray(old?.sources)?old.sources:[];
+   const tested=await Promise.all((target.channel.sources||[]).slice(0,4).map(async s=>{
+    const check={};
+    const ok=await plays(s.url,check);
+    const last=oldSources.find(x=>x.url===s.url);
+    const failures=ok?0:Math.min(3,(Number(last?.failures)||0)+1);
+    return {url:s.url,provider:s.provider||'Servis',height:Number(s.height)||inferHeight(s.url),failures,check};
+   }));
+   const time=Date.now();
+   db.sql.exec('INSERT INTO source_checks(k,t,data) VALUES(?,?,?) ON CONFLICT(k) DO UPDATE SET t=excluded.t,data=excluded.data',target.healthKey,time,JSON.stringify({time,sources:tested}));
+  }));
+  meta.checkedAt=Date.now();
+ }
+ await db.put('sources:meta',meta);
+ return meta;
+}
 export class Monitor {
- constructor(ctx){this.db=ctx.storage;this.ctx=ctx}
+ constructor(ctx){this.db=ctx.storage;this.ctx=ctx;this.running=false;this.runningSources=false;this.lastSourceMeta=null}
+ async runSourceScan(){
+  if(this.runningSources)return this.lastSourceMeta||(await this.db.get('sources:meta'))||{version:0,refreshedAt:0,checkedAt:0,providers:{}};
+  this.runningSources=true;
+  try{
+   this.lastSourceMeta=await scanSources(this.db);
+   return this.lastSourceMeta;
+  }finally{
+   this.runningSources=false;
+  }
+ }
  async alarm(){
+  const role=await this.db.get('role');
+  if(role==='sources'){
+   try{await this.runSourceScan()}
+   finally{await this.db.setAlarm(Date.now()+150000)}
+   return;
+  }
   const region=await this.db.get('region');
   if(region){
    try{await scanRegion(this.db,region)}
@@ -197,6 +320,31 @@ export class Monitor {
  }
  async fetch(req){
   const u=new URL(req.url),r=u.pathname.split('/')[2];
+  if(u.pathname.startsWith('/sources/')){
+   if((await this.db.get('role'))!=='sources')await this.db.put('role','sources');
+   if(u.pathname==='/sources/state'){
+    const meta=(await this.db.get('sources:meta'))||{version:0,refreshedAt:0,checkedAt:0,providers:{}};
+    const state=sourceStateFromDb(this.db,meta);
+    if(Date.now()-(Number(meta.checkedAt)||0)>180000&&await this.db.getAlarm()===null){
+     await this.db.setAlarm(Date.now()+150000);
+     this.ctx.waitUntil(this.alarm());
+    }
+    return json(state);
+   }
+   if(req.method==='POST'&&u.pathname==='/sources/check'){
+    await this.runSourceScan();
+    if(await this.db.getAlarm()===null)await this.db.setAlarm(Date.now()+150000);
+    const meta=(await this.db.get('sources:meta'))||{version:0,refreshedAt:0,checkedAt:0,providers:{}};
+    return json(sourceStateFromDb(this.db,meta));
+   }
+   if(req.method==='POST'&&u.pathname==='/sources/tick'){
+    const meta=(await this.db.get('sources:meta'))||{version:0,refreshedAt:0,checkedAt:0,providers:{}};
+    if(await this.db.getAlarm()===null)await this.db.setAlarm(Date.now()+150000);
+    if(Date.now()-(Number(meta.checkedAt)||0)>=SOURCE_SCAN_GAP_MS&&!this.runningSources)this.ctx.waitUntil(this.runSourceScan());
+    return json({ok:true,refreshedAt:Number(meta.refreshedAt)||0,checkedAt:Number(meta.checkedAt)||0,version:Number(meta.version)||0});
+   }
+   return json({error:'Not found'},404);
+  }
   if(u.pathname.startsWith('/region/')&&regions.includes(r)){
    const summary=await this.db.get('summary');
    if((await this.db.get('region'))!==r||await this.db.getAlarm()===null){
@@ -1233,10 +1381,32 @@ const groups=[
   "poster": "https://raw.githubusercontent.com/qwertyuiop8899/logo/main/generated-covers-world/portrait/tv-8-5.jpg"
  }
 ];
-const pool=buildPool({direct,listings,groups,publisherSlugs:Object.keys(publishers)});
-const poolGenreNames=new Map(pool.genres.map(g=>[g.id,g.name]));
+const basePool=buildPool({direct,listings,groups,publisherSlugs:Object.keys(publishers)});
+const poolBaseOptions={direct,listings,groups,publisherSlugs:Object.keys(publishers)};
+async function sourceSnapshot(env){
+ if(!env?.CHECKS)return {services:[],rows:{},refresh:null};
+ try{
+  const res=await sourceStore(env).fetch('https://internal/sources/state');
+  if(!res.ok)return {services:[],rows:{},refresh:null};
+  const data=await res.json();
+  if(!data||!Array.isArray(data.services)||!data.rows||typeof data.rows!=='object')return {services:[],rows:{},refresh:null};
+  return {services:data.services,rows:data.rows,refresh:data.refresh||null,updated:data.updated||null,version:data.version||0};
+ }catch{return {services:[],rows:{},refresh:null}}
+}
+function mergeServiceState(state,sources){
+ const rows={...(state?.rows||{})};
+ for(const [key,row] of Object.entries(sources?.rows||{}))if(key.startsWith('svc:')&&!Object.prototype.hasOwnProperty.call(rows,key))rows[key]=row;
+ return {...state,rows,serviceRefresh:sources?.refresh||null,serviceUpdated:sources?.updated||null};
+}
+async function loadContext(env){
+ const [monitor,sources]=await Promise.all([snapshot(env),sourceSnapshot(env)]);
+ const state=mergeServiceState(monitor,sources);
+ const pool=sources.services.length?buildPool({...poolBaseOptions,services:sources.services}):basePool;
+ return {monitor,state,pool,sources};
+}
+const poolGenreNames=new Map(basePool.genres.map(g=>[g.id,g.name]));
 const poolMeta=(entry,alt)=>({id:(alt?'vavoo_pool_':'asp:pool:')+entry.key,type:'tv',name:entry.name,...(entry.poster?{poster:entry.poster}:{})});
-const poolMenu={type:'tv',id:'asp-pool',name:'ARMAGEDDON • Yayın Havuzu',extra:[{name:'search'},{name:'skip'},{name:'genre',options:pool.genres.map(g=>g.name)}]};
+const poolMenu={type:'tv',id:'asp-pool',name:'ARMAGEDDON • Yayın Havuzu',extra:[{name:'search'},{name:'skip'},{name:'genre',options:basePool.genres.map(g=>g.name)}]};
 manifest.catalogs.splice(1,0,poolMenu);
 tvvoo.catalogs.unshift(poolMenu);
 const sportRows=groups.filter(x=>x.name!=='EXXEN TV'&&(!x.name.startsWith('beIN')||x.name.startsWith('beIN SPORTS')));
@@ -1279,6 +1449,15 @@ function directCandidates(entry,state,now){
  for(const s of entry.lanes.direct)if(!out.some(x=>x.url===s.url))out.push({...s,lane:'direct'});
  return out;
 }
+function serviceCandidates(entry,state,now){
+ if(!entry.lanes.service.length)return [];
+ const {byUrl}=buildStateIndex(state,now);
+ return entry.lanes.service.map(s=>{
+  const rec=byUrl.get(s.url);
+  if(!rec||!rec.fresh)return {...s,lane:'service'};
+  return {...s,lane:'service',failures:rec.failures,latencyMs:rec.latencyMs,checkedAt:rec.checkedAt};
+ });
+}
 async function remoteStreams(backups){
  const statuses=[];
  const lists=await Promise.all((backups||[]).map(async backup=>{
@@ -1293,14 +1472,16 @@ async function remoteStreams(backups){
  }));
  return {statuses,streams:lists.flat()};
 }
-async function resolvePool(entry,env){
+async function resolvePool(entry,env,ctx=null){
  const now=Date.now();
- const [state,first,remote]=await Promise.all([
-  snapshot(env),
+ const context=ctx||await loadContext(env);
+ const state=context.state;
+ const [first,remote]=await Promise.all([
   entry.lanes.publisher?publisher({slug:entry.lanes.publisher,name:entry.name}):null,
   entry.lanes.tvvoo.length?remoteStreams(entry.lanes.tvvoo):null,
  ]);
  const candidates=directCandidates(entry,state,now);
+ candidates.push(...serviceCandidates(entry,state,now));
  if(first)candidates.push({url:first.url,provider:'Yayıncı',height:inferHeight(first.url),lane:'publisher'});
  const statuses=['none'];
  if(remote){
@@ -1314,16 +1495,20 @@ async function resolvePool(entry,env){
  const streams=ranked.map(c=>{
   if(c.lane==='tvvoo')return c.stream;
   const provider=c.lane==='publisher'?'Yayıncı':c.provider;
+  const prefix=c.lane==='service'?'Servis • ':'Direkt • ';
   const quality=c.height>=240&&!new RegExp(`(^|[^0-9])${c.height}p`,'i').test(provider)?` • ${c.height}p`:'';
-  return {name:'Direkt • '+provider+quality,title:entry.name,url:c.url,behaviorHints:{isLive:true}};
+  const stream={name:prefix+provider+quality,title:entry.name,url:c.url,behaviorHints:{isLive:true}};
+  if(c.lane==='service'&&typeof c.stream?.description==='string'&&c.stream.description)stream.description=c.stream.description;
+  return stream;
  });
  const response=json({streams,cacheMaxAge:0,staleRevalidate:0,staleError:0});
  response.headers.set('X-Source-Status',statuses.join(',')||'none');
  return response;
 }
 async function together(c,remote,d,env){
- const entry=(c?.id&&pool.byDirectId.get(c.id))||(d?.slug&&pool.byListingSlug.get(d.slug))||(remote&&pool.byBackup.get(remote))||null;
- return entry?resolvePool(entry,env):json({streams:[]});
+ const ctx=await loadContext(env);
+ const entry=(c?.id&&ctx.pool.byDirectId.get(c.id))||(d?.slug&&ctx.pool.byListingSlug.get(d.slug))||(remote&&ctx.pool.byBackup.get(remote))||null;
+ return entry?resolvePool(entry,env,ctx):json({streams:[]});
 }
 async function combinedRoute(path,env,query=''){
  const alt=path.startsWith('/tvvoo/');
@@ -1333,6 +1518,7 @@ async function combinedRoute(path,env,query=''){
   const params=new URLSearchParams(poolCat[1]||String(query).replace(/^\?/,''));
   const skip=Number(params.get('skip')||0);
   if(!Number.isSafeInteger(skip)||skip<0)return json({metas:[]});
+  const {pool}=await loadContext(env);
   const entries=selectPool(pool,{search:params.get('search')||'',genre:params.get('genre')||'',skip});
   return json({metas:entries.map(e=>poolMeta(e,alt))});
  }
@@ -1354,10 +1540,11 @@ async function combinedRoute(path,env,query=''){
  try{id=decodeURIComponent(m[2])}catch{return json({error:'Invalid ID'},400)}
  const poolKey=id.startsWith('asp:pool:')?id.slice(9):id.startsWith('vavoo_pool_')?id.slice(11):null;
  if(poolKey!==null){
-  const entry=pool.byKey.get(poolKey);
+  const ctx=await loadContext(env);
+  const entry=ctx.pool.byKey.get(poolKey);
   if(!entry)return json({error:'Not found'},404);
   if(m[1]==='meta')return json({meta:{...poolMeta(entry,id.startsWith('vavoo_pool_')),genres:entry.genres.map(g=>poolGenreNames.get(g)||g),videos:[{id,title:entry.name}]}});
-  return resolvePool(entry,env);
+  return resolvePool(entry,env,ctx);
  }
  const prefix=alt?'vavoo_live_':'asp:live:';
  if(id.startsWith(prefix)){
@@ -1383,7 +1570,10 @@ async function combinedRoute(path,env,query=''){
 
 export default {
  async scheduled(event,env){
-  await Promise.allSettled(regions.map(r=>regionalStatus(env,r)));
+  const sourceTick=sourceStore(env).fetch('https://internal/sources/tick',{method:'POST'}).then(async res=>{
+   if(res.body)await res.body.cancel();
+  }).catch(()=>{});
+  await Promise.allSettled([...regions.map(r=>regionalStatus(env,r)),sourceTick]);
   const res=await registry(env).fetch('https://internal/check',{method:'POST'});
   if(!res.ok)throw Error('Monitor failed');
   await res.body.cancel();
@@ -1402,9 +1592,9 @@ export default {
   return json({publishers:state.publishers,regions:results});
  }
  if(path==='/pool-status.json'){
-  const state=await snapshot(env);
+  const ctx=await loadContext(env);
   const details=new URL(request.url).searchParams.has('details');
-  return json(poolStatus(pool,state,{details}));
+  return json(poolStatus(ctx.pool,ctx.state,{details}));
  }
  const merged=await combinedRoute(path,env,url.search);
  if(merged)return merged;
@@ -1430,9 +1620,12 @@ export default {
   })});
  }
  if(path==='/'||path==='/health'){
-  const state=await snapshot(env);
-  const rows=Object.values(state.rows);
-  return json({status:'ok',channels:approved.length+direct.length,pool:{channels:pool.channels.length,providers:new Set(pool.channels.flatMap(e=>e.lanes.direct.map(s=>s.provider))).size},monitor:!!env?.CHECKS,lastCheck:state.updated||null,checked:rows.length,healthy:rows.filter(r=>r.sources.some(s=>s.failures===0)).length,backups:direct.filter(c=>c.backup).length});
+  const ctx=await loadContext(env);
+  const state=ctx.monitor;
+  const rows=Object.values(state.rows||{});
+  const providerNames=new Set(ctx.pool.channels.flatMap(e=>[...e.lanes.direct,...e.lanes.service].map(s=>s.provider)));
+  const serviceProviders=Object.values(ctx.sources.refresh?.providers||{});
+  return json({status:'ok',channels:approved.length+direct.length,pool:{channels:ctx.pool.channels.length,providers:providerNames.size},services:{configured:serviceConfig.length,cached:ctx.sources.services.length,ok:serviceProviders.filter(p=>p.ok).length,failed:serviceProviders.filter(p=>!p.ok).length,refreshedAt:ctx.sources.refresh?.refreshedAt||null,checkedAt:ctx.sources.refresh?.checkedAt||null},monitor:!!env?.CHECKS,lastCheck:state.updated||null,checked:rows.length,healthy:rows.filter(r=>r.sources?.some(s=>s.failures===0)).length,backups:direct.filter(c=>c.backup).length});
  }
  if(path==='/manifest.json')return json(manifest);
  const legacy=path.match(/^\/catalog\/tv\/(asp-live|asp-direct)(?:\/([^/]+))?\.json$/);

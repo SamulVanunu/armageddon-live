@@ -1,0 +1,246 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  SERVICE_DEFAULT_MAX,
+  categoryGenres,
+  cleanChannelName,
+  fetchService,
+  mergeServiceChannels,
+  parseIptvNexusChannels,
+  parseM3UChannels,
+  parseServicePayloads,
+  parseUmutChannels,
+  parseUsaTvNextChannels,
+} from '../scripts/services.mjs';
+
+const service = name => ({ id: name.toLowerCase(), name, format: 'm3u' });
+
+test('cleanChannelName strips quality and decoration suffixes', () => {
+  assert.equal(cleanChannelName('TRT 1 (1080p)'), 'TRT 1');
+  assert.equal(cleanChannelName('TRT 2 Ⓖ'), 'TRT 2');
+  assert.equal(cleanChannelName('[Not 24/7] Kanal D (720p) [Geo-blocked]'), '[Not 24/7] Kanal D');
+  assert.equal(cleanChannelName('  A Haber   HD  '), 'A Haber');
+  assert.equal(cleanChannelName('beIN SPORTS 1 FHD'), 'beIN SPORTS 1');
+  assert.equal(cleanChannelName(''), '');
+});
+
+test('categoryGenres maps provider categories to pool genres', () => {
+  assert.deepEqual(categoryGenres(['news']), ['haber']);
+  assert.deepEqual(categoryGenres(['sports', 'news']), ['spor', 'haber']);
+  assert.deepEqual(categoryGenres(['Sinema & Dizi']), ['sinema']);
+  assert.deepEqual(categoryGenres(['Kültür & Dini']), ['kultur']);
+  assert.deepEqual(categoryGenres(['general', 'unknown']), []);
+  assert.deepEqual(categoryGenres(['🇹🇷 SPOR KANALLARI']), ['spor']);
+  assert.deepEqual(categoryGenres(['🇹🇷 HABER KANALLARI']), ['haber']);
+  assert.deepEqual(categoryGenres(['🇹🇷 BELGESEL & ÇOCUK']), ['cocuk', 'belgesel']);
+  assert.deepEqual(categoryGenres(['🇹🇷 ULUSAL KANALLAR']), []);
+});
+
+test('M3U parser keeps public HTTPS streams and infers quality from raw names', () => {
+  const text = `\uFEFF#EXTM3U
+#EXTINF:-1 tvg-name="TRT 1" tvg-logo="https://logo.test/trt1.png" group-title="Haber",TRT 1 (1080p)
+https://cdn.test/trt1/index.m3u8
+#EXTINF:-1 tvg-logo="http://logo.test/bad.png" group-title="Spor",Kanal B 720p
+https://cdn.test/b/index.m3u8
+#EXTINF:-1 group-title="Çocuk",Disney Channel
+http://cdn.test/insecure.m3u8
+#EXTINF:-1,Private Host
+https://127.0.0.1/live.m3u8
+#EXTINF:-1,Local Host
+https://localhost/live.m3u8
+#EXTINF:-1,Credential URL
+https://user:pass@cdn.test/cred.m3u8
+#EXTINF:-1,Nonstandard Port
+https://cdn.test:8443/port.m3u8
+#EXTINF:-1,Internal Name
+https://stream.internal/live.m3u8
+`;
+  const rows = parseM3UChannels(text, service('IPTV-org'));
+  assert.equal(rows.length, 2);
+  assert.deepEqual(rows[0], {
+    key: 'trt1',
+    name: 'TRT 1',
+    poster: 'https://logo.test/trt1.png',
+    genres: ['haber'],
+    sources: [{ url: 'https://cdn.test/trt1/index.m3u8', height: 1080, provider: 'IPTV-org' }],
+  });
+  assert.equal(rows[1].name, 'Kanal B');
+  assert.equal(rows[1].poster, null);
+  assert.equal(rows[1].sources[0].height, 720);
+  assert.deepEqual(rows[1].genres, ['spor']);
+  const merged = parseServicePayloads(service('IPTV-org'), [text]);
+  assert.equal(merged.channels.length, 2);
+  assert.deepEqual(merged.channels.map(c => c.name), ['Kanal B', 'TRT 1']);
+});
+
+test('M3U parser adds tvg-backup sources, dedupes them and skips insecure backups', () => {
+  const text = `#EXTM3U
+#EXTINF:-1 tvg-id="TRT1.tr" tvg-name="TRT 1" tvg-logo="https://logo.test/trt1.png" tvg-backup="https://backup.test/trt1.m3u8" group-title="🇹🇷 ULUSAL KANALLAR",TRT 1 HD
+https://cdn.test/trt1.m3u8
+#EXTINF:-1 tvg-backup="https://cdn.test/same.m3u8" group-title="Haber",A Haber HD
+https://cdn.test/same.m3u8
+#EXTINF:-1 tvg-backup="http://backup.test/insecure.m3u8" group-title="Haber",Haber TV
+https://cdn.test/haber.m3u8
+#EXTINF:-1 tvg-backup="https://backup.test/only.m3u8" group-title="Haber",Yedek TV
+http://cdn.test/insecure-primary.m3u8
+`;
+  const rows = parseM3UChannels(text, service('Anthology'));
+  assert.equal(rows.length, 4);
+  assert.deepEqual(rows[0].sources, [
+    { url: 'https://cdn.test/trt1.m3u8', height: 0, provider: 'Anthology' },
+    { url: 'https://backup.test/trt1.m3u8', height: 0, provider: 'Anthology' },
+  ]);
+  assert.equal(rows[1].sources.length, 1);
+  assert.equal(rows[2].sources.length, 1);
+  assert.deepEqual(rows[3].sources, [{ url: 'https://backup.test/only.m3u8', height: 0, provider: 'Anthology' }]);
+  const cfg = { id: 'anthology', name: 'Anthology', format: 'm3u', maxPerChannel: 3, preserveSourceOrder: true };
+  const parsed = parseServicePayloads(cfg, [text]);
+  assert.deepEqual(parsed.channels.find(c => c.name === 'TRT 1').sources.map(s => s.url), [
+    'https://cdn.test/trt1.m3u8',
+    'https://backup.test/trt1.m3u8',
+  ]);
+  const filtered = parseM3UChannels(`#EXTM3U
+#EXTINF:-1,Embed Only
+https://www.youtube.com/watch?v=abc
+#EXTINF:-1 tvg-backup="https://cdn.test/backup.m3u8",Blocked Host
+https://kool.ws/live/play/123
+#EXTINF:-1,Direct
+https://cdn.test/direct.m3u8
+`, { ...service('Anthology'), excludeHosts: ['kool.ws', 'www.youtube.com'] });
+  assert.equal(filtered.length, 2);
+  assert.equal(filtered.find(c => c.name === 'Embed Only'), undefined);
+  assert.deepEqual(filtered.find(c => c.name === 'Blocked Host').sources.map(s => s.url), ['https://cdn.test/backup.m3u8']);
+});
+
+test('IPTV Nexus parser prefers online streams, honors gallery height and drops blocked/empty channels', () => {
+  const payload = JSON.stringify([
+    {
+      name: 'Haber Kanal (720p)',
+      logo: 'https://logo.test/h.png',
+      categories: ['news', 'general'],
+      streams: [
+        { url: 'https://cdn.test/off.m3u8', quality: '1080p', health: { status: 'offline' } },
+        { url: 'https://cdn.test/blocked.m3u8', quality: '1080p', health: { status: 'blocked' } },
+        { url: 'https://cdn.test/on.m3u8', quality: '720p', health: { status: 'online', media: { height: 720 } } },
+        { url: 'http://cdn.test/insecure.m3u8', quality: '1080p', health: { status: 'online' } },
+      ],
+    },
+    { name: 'Boş Kanal', categories: ['sports'], streams: [{ url: 'http://bad.test/x.m3u8' }] },
+    { name: 'Spor Kanal', categories: ['sports'], streams: [{ url: 'https://cdn.test/spor.m3u8', quality: '1080p', health: { status: 'online' } }] },
+  ]);
+  const rows = parseIptvNexusChannels(payload, service('IPTV Nexus'));
+  assert.equal(rows.length, 3);
+  assert.equal(rows[0].name, 'Haber Kanal');
+  assert.deepEqual(rows[0].sources.map(s => s.url), ['https://cdn.test/on.m3u8', 'https://cdn.test/off.m3u8']);
+  assert.equal(rows[0].sources[0].height, 720);
+  assert.equal(rows[0].sources[1].height, 1080);
+  assert.deepEqual(rows[0].genres, ['haber']);
+  assert.deepEqual(rows[2].genres, ['spor']);
+  const cfg = { ...service('IPTV Nexus'), format: 'iptv-nexus', maxPerChannel: 3, preserveSourceOrder: true };
+  const parsed = parseServicePayloads(cfg, [payload]);
+  assert.equal(parsed.channels.length, 2);
+  assert.deepEqual(parsed.channels.find(c => c.name === 'Haber Kanal').sources.map(s => s.url), ['https://cdn.test/on.m3u8', 'https://cdn.test/off.m3u8']);
+  assert.throws(() => parseIptvNexusChannels('{}', cfg), /parse-failed/);
+});
+
+test('Umut JSON parser reads channels object, metadata and deduplicates URLs', () => {
+  const payload = JSON.stringify({
+    updated_at: '2026-12-29 15:12:25 (TSİ)',
+    channels: [
+      { name: 'CNN Türk', category: 'Haber', logo: 'https://logo.test/cnn.png', url: 'https://cdn.test/cnn.m3u8' },
+      { name: 'CNN TÜRK HD', category: 'Haber', url: 'https://cdn.test/cnn.m3u8' },
+      { name: 'Çocuk TV', category: 'Çocuk', url: 'https://cdn.test/cocuk.m3u8' },
+      { name: 'Bad', category: 'Haber', url: 'ftp://cdn.test/x' },
+      { name: 'Private', category: 'Haber', url: 'https://10.0.0.2/x.m3u8' },
+    ],
+  });
+  const cfg = { id: 'umut', name: 'Umut IPTV', format: 'umut-iptv' };
+  const rows = parseUmutChannels(payload, cfg);
+  assert.equal(rows.length, 3);
+  assert.equal(rows[0].name, 'CNN Türk');
+  assert.equal(rows[1].name, 'CNN TÜRK');
+  const parsed = parseServicePayloads(cfg, [payload]);
+  assert.equal(parsed.updatedAt, '2026-12-29 15:12:25 (TSİ)');
+  assert.equal(parsed.channels.find(c => c.name === 'CNN Türk').sources.length, 1);
+  assert.deepEqual(parsed.channels.find(c => c.name === 'Çocuk TV').genres, ['cocuk']);
+  assert.deepEqual(parseUmutChannels('[]', cfg), []);
+  assert.throws(() => parseUmutChannels('{}', cfg), /parse-failed/);
+});
+
+test('USA TV Next parser preserves source order, caps sources and reads stream metadata', () => {
+  const payload = JSON.stringify({
+    metas: [
+      {
+        name: 'ABC',
+        poster: 'https://logo.test/abc.png',
+        genres: ['News'],
+        streams: [
+          { url: 'https://cdn.test/1.m3u8', name: 'SD', description: 'Web · HV:ONE' },
+          { url: 'https://cdn.test/2.m3u8', name: 'HD', description: 'HV:TWO', behaviorHints: { notWebReady: true } },
+          { url: 'https://cdn.test/3.m3u8', name: 'SD', description: 'Web · HV:THREE' },
+          { url: 'https://cdn.test/4.m3u8', name: 'HD' },
+        ],
+      },
+      { name: 'Empty', streams: [] },
+      { name: 'Bad', streams: [{ url: 'http://cdn.test/x.m3u8' }] },
+    ],
+  });
+  const cfg = { id: 'usa', name: 'USA TV Next', format: 'usa-tv-next', maxPerChannel: 3, preserveSourceOrder: true };
+  const rows = parseUsaTvNextChannels(payload, cfg);
+  assert.equal(rows.length, 3);
+  assert.equal(rows[0].sources.length, 4);
+  assert.deepEqual(rows[0].sources.map(s => s.height), [480, 720, 480, 720]);
+  assert.deepEqual(rows[0].sources[1].stream, { name: 'HD', description: 'HV:TWO', behaviorHints: { notWebReady: true } });
+  const parsed = parseServicePayloads(cfg, [payload]);
+  assert.equal(parsed.channels.length, 1);
+  assert.deepEqual(parsed.channels[0].sources.map(s => s.url), ['https://cdn.test/1.m3u8', 'https://cdn.test/2.m3u8', 'https://cdn.test/3.m3u8']);
+  assert.deepEqual(parsed.channels[0].sources.map(s => s.height), [480, 720, 480]);
+  assert.throws(() => parseUsaTvNextChannels('{}', cfg), /parse-failed/);
+});
+
+test('mergeServiceChannels enforces caps, dedupes and keeps poster/genre metadata', () => {
+  const rows = [
+    { key: 'a', name: 'A', poster: null, genres: [], sources: [{ url: 'https://cdn.test/1.m3u8', provider: 'P1', height: 480 }] },
+    { key: 'a', name: 'A', poster: 'https://logo.test/a.png', genres: ['haber'], sources: [
+      { url: 'https://cdn.test/1.m3u8', provider: 'P1', height: 480 },
+      { url: 'https://cdn.test/2.m3u8', provider: 'P2', height: 1080 },
+      { url: 'https://cdn.test/3.m3u8', provider: 'P3', height: 720 },
+      { url: 'https://cdn.test/4.m3u8', provider: 'P4', height: 360 },
+    ] },
+  ];
+  const merged = mergeServiceChannels(rows, 2);
+  assert.equal(merged.length, 1);
+  assert.equal(merged[0].poster, 'https://logo.test/a.png');
+  assert.deepEqual(merged[0].genres, ['haber']);
+  assert.deepEqual(merged[0].sources.map(s => s.url), ['https://cdn.test/2.m3u8', 'https://cdn.test/3.m3u8']);
+  assert.equal(mergeServiceChannels([{ key: 'x', name: 'X', sources: [{ url: 'http://bad' }] }]).length, 0);
+  assert.equal(SERVICE_DEFAULT_MAX, 3);
+});
+
+test('fetchService fetches endpoints, reports per-endpoint warnings and enforces size/parse limits', async () => {
+  const m3u = '#EXTM3U\n#EXTINF:-1,Good (720p)\nhttps://cdn.test/good.m3u8\n';
+  const calls = [];
+  const fetchImpl = async url => {
+    calls.push(url);
+    if (url.includes('bad')) return new Response('nope', { status: 503 });
+    return new Response(m3u, { status: 200, headers: { 'content-length': String(m3u.length) } });
+  };
+  const svc = {
+    id: 'demo', name: 'Demo Servis', homepage: 'https://demo.test', format: 'm3u',
+    endpoints: ['https://demo.test/bad.m3u', 'https://demo.test/good.m3u'],
+  };
+  const result = await fetchService(svc, fetchImpl);
+  assert.equal(calls.length, 2);
+  assert.equal(result.id, 'demo');
+  assert.equal(result.homepage, 'https://demo.test');
+  assert.deepEqual(result.stats, { channels: 1, sources: 1, endpoints: 2, errors: ['http-503'] });
+  assert.equal(result.channels[0].name, 'Good');
+  assert.ok(result.fetchedAt > 0);
+
+  await assert.rejects(fetchService(svc, async () => new Response('x', { status: 503 })), /http-503/);
+  await assert.rejects(fetchService({ ...svc, endpoints: ['https://demo.test/good.m3u'], maxBytes: 10 }, async () => new Response(m3u)), /too-large/);
+  await assert.rejects(fetchService({ ...svc, format: 'iptv-nexus', endpoints: ['https://demo.test/bad.m3u'] }, async () => new Response('{"bad":true}')), /parse-failed/);
+  await assert.rejects(fetchService({ ...svc, endpoints: ['https://demo.test/bad.m3u'] }, async () => new Response('#EXTM3U\n#EXTINF:-1,Empty\nhttp://bad.test/x.m3u8\n')), /empty/);
+  await assert.rejects(fetchService({ ...svc, endpoints: ['http://demo.test/insecure.m3u'] }, fetchImpl), /invalid-endpoint/);
+  await assert.rejects(fetchService({ id: 'x', name: 'X', format: 'unknown', endpoints: ['https://demo.test/x'] }, fetchImpl), /invalid-endpoint/);
+});
