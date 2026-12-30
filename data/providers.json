@@ -391,5 +391,31 @@
     "evidenceUrl": "https://www.blueantmedia.com/2019/01/love-nature-4k-announces-continued-emea-expansion-with-new-channel-launch-in-turkey-via-tv/",
     "alternateEvidenceUrl": "https://www.tivibu.com.tr/kanallar/love-nature",
     "platformEvidenceUrl": "https://tvplus.com.tr/destek/sss/tvplus-kanallari"
+  },
+  {
+    "id": "da-vinci-distribution",
+    "name": "Da Vinci TV (Türkiye)",
+    "homepage": "https://www.davinci.tv/en-us/about-us",
+    "category": "broadcaster-distribution",
+    "approved": false,
+    "fetchApproved": false,
+    "notes": "Educational children/family Pay TV and FAST broadcaster with 550+ reported distribution partners. Turkish scheduled channel listed by TV+ and Tivibu. No evidence of independent origin or identical EPG, current Turkish FAST feed, programmatic access or application rights; no playback tested.",
+    "checkedDate": "2026-12-30",
+    "evidenceUrl": "https://www.davinci.tv/tr",
+    "alternateEvidenceUrl": "https://www.tivibu.com.tr/kanallar/da-vinci",
+    "platformEvidenceUrl": "https://tvplus.com.tr/destek/sss/tvplus-kanallari"
+  },
+  {
+    "id": "tv5monde-europe-distribution",
+    "name": "TV5MONDE Europe",
+    "homepage": "https://europe.tv5monde.com/en/receive-tv5monde",
+    "category": "broadcaster-distribution",
+    "approved": false,
+    "fetchApproved": false,
+    "notes": "French-language general culture, film, documentaries and news channel; official Europe directory includes Turkey/Tivibu and Turkcell. TV+ and Tivibu current platform listings corroborate carriage. Not the Turkish channel TV5; independent feed/edition and EPG match, programmatic access and app distribution rights unconfirmed.",
+    "checkedDate": "2026-12-30",
+    "evidenceUrl": "https://europe.tv5monde.com/en/about/faq-99085",
+    "alternateEvidenceUrl": "https://www.tivibu.com.tr/kanallar/tv5-monde",
+    "platformEvidenceUrl": "https://tvplus.com.tr/destek/sss/tvplus-kanallari"
   }
 ]
