@@ -84,7 +84,7 @@
     "format": "m3u",
     "page": "https://antensiztv.com.tr/",
     "endpoints": [
-      "https://m3u.ch/pl/aa0f17e5a891b2e1629a2756039373da_3f7e27e9727361dd030bc8745da281d4.m3u"
+      "https://raw.githubusercontent.com/SamulVanunu/armageddon-live/main/data/antensiztv.m3u"
     ],
     "excludeHosts": [
       "m3u.ch"
