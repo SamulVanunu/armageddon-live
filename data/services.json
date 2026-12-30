@@ -76,5 +76,25 @@
     "refreshMinutes": 45,
     "maxPerChannel": 3,
     "preserveSourceOrder": true
+  },
+  {
+    "id": "antensiztv",
+    "name": "Antensiz TV",
+    "homepage": "https://antensiztv.com.tr/",
+    "format": "m3u",
+    "page": "https://antensiztv.com.tr/",
+    "endpoints": [
+      "https://m3u.ch/pl/aa0f17e5a891b2e1629a2756039373da_3f7e27e9727361dd030bc8745da281d4.m3u"
+    ],
+    "excludeHosts": [
+      "m3u.ch"
+    ],
+    "excludeNames": [
+      "TANITIM"
+    ],
+    "upgradeHttp": true,
+    "refreshMinutes": 45,
+    "maxPerChannel": 3,
+    "preserveSourceOrder": true
   }
 ]

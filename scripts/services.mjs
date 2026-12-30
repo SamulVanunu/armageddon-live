@@ -128,8 +128,12 @@ export function mergeServiceChannels(channels, maxPerChannel = SERVICE_DEFAULT_M
 export function parseM3UChannels(text, service) {
   const rows = [];
   const excluded = new Set((Array.isArray(service?.excludeHosts) ? service.excludeHosts : []).map(h => String(h).toLowerCase()));
+  const excludedNames = new Set((Array.isArray(service?.excludeNames) ? service.excludeNames : []).map(n => namesKey(n)));
+  const upgradeHttp = service?.upgradeHttp === true;
   const sourceUrl = raw => {
-    const url = cleanHttpsUrl(raw);
+    let text = typeof raw === 'string' ? raw.trim() : '';
+    if (upgradeHttp && /^http:\/\//i.test(text)) text = 'https://' + text.slice(7);
+    const url = cleanHttpsUrl(text);
     if (!url) return null;
     try { if (excluded.has(new URL(url).hostname.toLowerCase())) return null; } catch { return null; }
     return url;
@@ -143,6 +147,7 @@ export function parseM3UChannels(text, service) {
       const title = line.slice(line.lastIndexOf(',') + 1).trim();
       const rawName = title || attrs['tvg-name'] || '';
       const name = cleanChannelName(rawName);
+      if (excludedNames.has(namesKey(name))) { current = null; continue; }
       current = {
         key: namesKey(name),
         name,
@@ -289,35 +294,67 @@ export function parseServicePayloads(service, payloads) {
   };
 }
 
+export function extractPlaylistUrls(html) {
+  const text = String(html || '').replaceAll('\\/', '/').replaceAll('&amp;', '&');
+  const matches = text.match(/https:\/\/[^\s"'<>\\]+?\.m3u8?(?:\?[^\s"'<>\\]*)?/gi) || [];
+  const urls = [];
+  for (const match of matches) {
+    const url = cleanHttpsUrl(match);
+    if (url && !urls.includes(url)) urls.push(url);
+    if (urls.length >= 5) break;
+  }
+  return urls;
+}
+
 export async function fetchService(service, fetchImpl = globalThis.fetch) {
   const endpoints = Array.isArray(service?.endpoints) ? service.endpoints : service?.endpoint ? [service.endpoint] : [];
   if (!service?.id || !service?.name || !endpoints.length) throw Error('invalid-endpoint');
   if (!['m3u', 'iptv-nexus', 'umut-iptv', 'usa-tv-next'].includes(service.format)) throw Error('invalid-endpoint');
   const maxBytes = Number(service.maxBytes) > 0 ? Number(service.maxBytes) : SERVICE_MAX_BYTES;
-  const payloads = [];
-  const errors = [];
-  for (const endpoint of endpoints) {
-    try {
-      const u = new URL(endpoint);
-      if (u.protocol !== 'https:' || u.username || u.password) throw Error('invalid-endpoint');
-      const res = await fetchImpl(endpoint, {
-        redirect: 'follow',
-        signal: AbortSignal.timeout(15000),
-        headers: { 'User-Agent': 'ARMAGEDDON-LIVE/1.0', Accept: '*/*' },
-      });
-      if (!res.ok) {
-        try { await res.body?.cancel(); } catch {}
-        throw Error('http-' + res.status);
-      }
-      const declared = Number(res.headers.get('content-length') || 0);
-      if (declared > maxBytes) throw Error('too-large');
-      const text = await res.text();
-      if (text.length > maxBytes) throw Error('too-large');
-      payloads.push(text);
-    } catch (e) {
-      errors.push(safeError(e));
+  const fetchText = async endpoint => {
+    const u = new URL(endpoint);
+    if (u.protocol !== 'https:' || u.username || u.password) throw Error('invalid-endpoint');
+    const res = await fetchImpl(endpoint, {
+      redirect: 'follow',
+      signal: AbortSignal.timeout(15000),
+      headers: { 'User-Agent': 'ARMAGEDDON-LIVE/1.0', Accept: '*/*' },
+    });
+    if (!res.ok) {
+      try { await res.body?.cancel(); } catch {}
+      throw Error('http-' + res.status);
     }
+    const declared = Number(res.headers.get('content-length') || 0);
+    if (declared > maxBytes) throw Error('too-large');
+    const text = await res.text();
+    if (text.length > maxBytes) throw Error('too-large');
+    return text;
+  };
+  const fetchAll = async list => {
+    const payloads = [];
+    const errors = [];
+    for (const endpoint of list) {
+      try { payloads.push(await fetchText(endpoint)); }
+      catch (e) { errors.push(safeError(e)); }
+    }
+    return { payloads, errors };
+  };
+  let activeEndpoints = endpoints;
+  let result = { payloads: [], errors: [] };
+  if (typeof service.page === 'string' && service.page) {
+    try {
+      const html = await fetchText(service.page);
+      const found = extractPlaylistUrls(html);
+      if (found.length) {
+        const discovered = await fetchAll(found);
+        if (discovered.payloads.length) {
+          activeEndpoints = found;
+          result = discovered;
+        }
+      }
+    } catch {}
   }
+  if (!result.payloads.length) result = await fetchAll(endpoints);
+  const { payloads, errors } = result;
   if (!payloads.length) throw Error(errors[0] || 'fetch-failed');
   let parsed;
   try {
@@ -334,6 +371,6 @@ export async function fetchService(service, fetchImpl = globalThis.fetch) {
     fetchedAt: Date.now(),
     updatedAt: parsed.updatedAt || null,
     channels: parsed.channels,
-    stats: { channels: parsed.channels.length, sources: sourceCount, endpoints: endpoints.length, errors },
+    stats: { channels: parsed.channels.length, sources: sourceCount, endpoints: activeEndpoints.length, errors },
   };
 }

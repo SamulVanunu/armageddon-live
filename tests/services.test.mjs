@@ -4,6 +4,7 @@ import {
   SERVICE_DEFAULT_MAX,
   categoryGenres,
   cleanChannelName,
+  extractPlaylistUrls,
   fetchService,
   mergeServiceChannels,
   parseIptvNexusChannels,
@@ -110,6 +111,58 @@ https://cdn.test/direct.m3u8
   assert.equal(filtered.length, 2);
   assert.equal(filtered.find(c => c.name === 'Embed Only'), undefined);
   assert.deepEqual(filtered.find(c => c.name === 'Blocked Host').sources.map(s => s.url), ['https://cdn.test/backup.m3u8']);
+});
+
+test('M3U parser skips excluded names and can upgrade legacy HTTP stream URLs', () => {
+  const rows = parseM3UChannels(`#EXTM3U
+#EXTINF:-1,TANITIM
+https://cdn.test/promo.mp4
+#EXTINF:-1,HTTP Kanal
+http://cdn.test/live.m3u8
+#EXTINF:-1,Normal Kanal
+https://m3u.ch/nested.m3u
+#EXTINF:-1,Direct Kanal
+https://cdn.test/direct.m3u8
+`, { ...service('Antensiz TV'), excludeNames: ['Tanıtım'], excludeHosts: ['m3u.ch'], upgradeHttp: true });
+  assert.deepEqual(rows.map(c => c.name), ['HTTP Kanal', 'Direct Kanal']);
+  assert.equal(rows[0].sources[0].url, 'https://cdn.test/live.m3u8');
+  assert.deepEqual(rows[1].sources.map(s => s.url), ['https://cdn.test/direct.m3u8']);
+});
+
+test('fetchService discovers playlists from a rendered page and falls back to configured endpoints', async () => {
+  const page = 'https://site.test/';
+  const discovered = 'https://m3u.ch/pl/fresh.m3u';
+  const fallback = 'https://site.test/fallback.m3u';
+  const html = '<script>const M3U_URL = "https:\\/\\/m3u.ch\\/pl\\/fresh.m3u";</script>';
+  const m3u = '#EXTM3U\n#EXTINF:-1,Fresh TV\nhttps://cdn.test/fresh.m3u8\n';
+  assert.deepEqual(extractPlaylistUrls(html), [discovered]);
+  assert.deepEqual(extractPlaylistUrls('https://site.test/not-a-playlist.mp4 http://insecure.test/x.m3u8'), []);
+
+  const calls = [];
+  const svc = {
+    id: 'site', name: 'Site Servis', format: 'm3u',
+    page, endpoints: [fallback],
+  };
+  const fetchImpl = async url => {
+    calls.push(String(url));
+    if (url === page) return new Response(html);
+    if (url === discovered || url === fallback) return new Response(m3u);
+    return new Response('missing', { status: 404 });
+  };
+  const result = await fetchService(svc, fetchImpl);
+  assert.deepEqual(calls, [page, discovered]);
+  assert.equal(result.channels[0].name, 'Fresh TV');
+  assert.equal(result.stats.endpoints, 1);
+
+  calls.length = 0;
+  const fallbackResult = await fetchService(svc, async url => {
+    calls.push(String(url));
+    if (url === page) return new Response('<html>no playlist here</html>');
+    if (url === fallback) return new Response(m3u);
+    return new Response('missing', { status: 404 });
+  });
+  assert.deepEqual(calls, [page, fallback]);
+  assert.equal(fallbackResult.channels[0].name, 'Fresh TV');
 });
 
 test('IPTV Nexus parser prefers online streams, honors gallery height and drops blocked/empty channels', () => {

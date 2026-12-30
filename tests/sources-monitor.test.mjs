@@ -10,6 +10,8 @@ const CATALOG_URLS = {
   umut: 'https://raw.githubusercontent.com/umutderler66/turkiye-iptv-m3u-m3u8/main/channels.json',
   usa: 'https://raw.githubusercontent.com/yowmamasita/usa-tv-next/main/catalog/tv/all.json',
   anthology: 'https://raw.githubusercontent.com/falsisdev/anthology/main/providers/M3U/Liste/canli.m3u',
+  antensizPage: 'https://antensiztv.com.tr/',
+  antensizPlaylist: 'https://m3u.ch/pl/antensiz-test.m3u',
 };
 
 function makeDb() {
@@ -84,6 +86,8 @@ function makeFetchStub() {
       metas: [{ name: 'USA Kanal', streams: [{ url: 'https://cdn.usa.test/live.m3u8', name: 'HD', description: 'Web' }] }],
     }),
     [CATALOG_URLS.anthology]: '#EXTM3U\n#EXTINF:-1 tvg-name="Anthology Kanal" tvg-backup="https://cdn.anthology.test/yedek.m3u8" group-title="🇹🇷 HABER KANALLARI",Anthology Kanal HD\nhttps://cdn.anthology.test/live.m3u8\n',
+    [CATALOG_URLS.antensizPage]: `<script>const M3U_URL = "${CATALOG_URLS.antensizPlaylist}";</script>`,
+    [CATALOG_URLS.antensizPlaylist]: '#EXTM3U\n#EXTINF:-1 group-title="TR",Antensiz Kanal HD\nhttps://cdn.antensiz.test/live.m3u8\n',
   };
   const fetchImpl = async (url, opts) => {
     calls.push(String(url));
@@ -136,8 +140,8 @@ test('sources DO refreshes all configured catalogs once, then health-checks batc
 
     const stateRes = await monitor.fetch(sourceRequest('/sources/state'));
     const state = await stateRes.json();
-    assert.equal(state.services.length, 6);
-    assert.equal(state.services.reduce((n, s) => n + s.channels.length, 0), 7);
+    assert.equal(state.services.length, 7);
+    assert.equal(state.services.reduce((n, s) => n + s.channels.length, 0), 8);
     assert.deepEqual(state.services.find(s => s.id === 'anthology').channels[0].sources.map(s => s.url), [
       'https://cdn.anthology.test/live.m3u8',
       'https://cdn.anthology.test/yedek.m3u8',
@@ -152,11 +156,11 @@ test('sources DO refreshes all configured catalogs once, then health-checks batc
       assert.ok(p.sources > 0);
     }
     assert.equal(state.refresh.providers['umut-iptv'].updatedAt, '2026-12-29 15:12:25 (TSİ)');
-    assert.equal(stub.calls.length, 7, 'seven catalog endpoints fetched once each');
+    assert.equal(stub.calls.length, 9, 'nine catalog requests including the rendered page and its playlist');
 
     const checkRes = await monitor.fetch(sourceRequest('/sources/check', 'POST'));
     const checked = await checkRes.json();
-    assert.equal(Object.keys(checked.rows).length, 7);
+    assert.equal(Object.keys(checked.rows).length, 8);
     for (const [key, row] of Object.entries(checked.rows)) {
       assert.match(key, /^svc:[a-z-]+:/);
       assert.ok(row.time > 0);
@@ -168,11 +172,11 @@ test('sources DO refreshes all configured catalogs once, then health-checks batc
         assert.ok(s.check.latencyMs >= 0);
       }
     }
-    assert.equal(stub.calls.length, 23, '16 stream requests for eight playlists plus segment checks');
+    assert.equal(stub.calls.length, 27, '18 stream requests for nine sources plus segment checks');
     const callsAfterCheck = stub.calls.length;
 
     const reused = await (await monitor.fetch(sourceRequest('/sources/check', 'POST'))).json();
-    assert.equal(Object.keys(reused.rows).length, 7);
+    assert.equal(Object.keys(reused.rows).length, 8);
     assert.equal(stub.calls.length, callsAfterCheck, 'fresh cache and scan gap reuse stored health');
     assert.ok(await db.getAlarm() > Date.now());
   });
@@ -237,7 +241,7 @@ test('sources DO keeps cached channels on refresh failure, updates on success, p
     stub.clearStreamFail('https://cdn.nexus.test/live.m3u8');
     stub.setStreamFail('https://cdn.nexus.test/live.m3u8');
     let pruned = await (await monitor.fetch(sourceRequest('/sources/check', 'POST'))).json();
-    assert.equal(pruned.services.length, 6);
+    assert.equal(pruned.services.length, 7);
     assert.equal(pruned.services.some(s => s.id === 'obsolete'), false);
     assert.equal(pruned.rows['svc:iptv-nexus:nexuskanal'].sources[0].failures, 1);
 
