@@ -1,8 +1,8 @@
 {
   "id": "io.armageddon.live",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "name": "ARMAGEDDON LIVE",
-  "description": "Authorized live TV catalog",
+  "description": "Türkiye • Tüm kaynaklar tek yayın havuzunda",
   "resources": [
     "catalog",
     "meta",
@@ -12,13 +12,36 @@
     "tv"
   ],
   "idPrefixes": [
-    "asp:"
+    "asp:",
+    "vavoo_"
   ],
   "catalogs": [
     {
       "type": "tv",
-      "id": "asp-live",
-      "name": "ARMAGEDDON LIVE"
+      "id": "asp-pool",
+      "name": "ARMAGEDDON LIVE",
+      "extra": [
+        {
+          "name": "search"
+        },
+        {
+          "name": "skip"
+        },
+        {
+          "name": "genre",
+          "options": [
+            "Spor",
+            "Haber",
+            "Çocuk",
+            "Sinema & Dizi",
+            "Müzik",
+            "Belgesel",
+            "Uluslararası",
+            "Kültür & Yaşam",
+            "Genel"
+          ]
+        }
+      ]
     }
   ]
 }

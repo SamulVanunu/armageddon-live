@@ -7,7 +7,9 @@ import {
   STALE_MS,
   buildPool,
   buildStateIndex,
+  channelStem,
   classifyGenres,
+  cleanChannelName,
   inferHeight,
   namesKey,
   poolStatus,
@@ -41,6 +43,20 @@ test('namesKey and genre classifier normalize Turkish names', () => {
   assert.deepEqual(classifyGenres('beIN SPORTS HABER'), ['spor', 'haber']);
   assert.deepEqual(classifyGenres('DMAX'), ['belgesel']);
   assert.deepEqual(classifyGenres('ATV'), ['genel']);
+});
+
+test('cleanChannelName and channelStem canonicalize provider spellings', () => {
+  assert.equal(cleanChannelName('Kanal D (720p) [Geo-blocked]'), 'Kanal D');
+  assert.equal(cleanChannelName('[Not 24/7] Kanal D'), '[Not 24/7] Kanal D');
+  assert.equal(channelStem('TRT Spor 2'), 'trtsporyildiz');
+  assert.equal(channelStem('TRT Spor Yıldız'), 'trtsporyildiz');
+  assert.equal(channelStem('TRT 2 Kültür & Sanat'), 'trt2');
+  assert.equal(channelStem('TRT 3 / TBMM TV'), channelStem('TBMM TV'));
+  assert.equal(channelStem('NTV Haber'), 'ntv');
+  assert.equal(channelStem('Al Zahra TV Turkish'), channelStem('Al-Zahra TV Turkic'));
+  assert.equal(channelStem('Baby TV'), channelStem('BabyTV'));
+  assert.equal(channelStem('KOCAELİTV'), channelStem('Kocaeli TV'));
+  assert.equal(channelStem('ATV'), 'atv');
 });
 
 test('inferHeight and qualityScore', () => {
@@ -321,7 +337,7 @@ test('poolStatus reports lanes, genres, health and providers without leaking URL
   assert.equal(summary.lanes.discover.channels, 1);
   assert.equal(summary.lanes.publisher.channels, 0);
   assert.equal(summary.lanes.tvvoo.channels, 3);
-  assert.deepEqual(summary.health.channels, { healthy: 1, degraded: 1, dead: 0, cold: 2 });
+  assert.deepEqual(summary.health.channels, { healthy: 1, degraded: 1, dead: 0, unchecked: 0, cold: 2 });
   assert.deepEqual(summary.health.sources, { healthy: 1, degraded: 1, dead: 1, unchecked: 0 });
   const p = summary.providers.find(x => x.provider === 'P');
   assert.deepEqual(p, {
@@ -345,6 +361,19 @@ test('poolStatus reports lanes, genres, health and providers without leaking URL
   assert.deepEqual(a.lanes, { direct: 2, discover: true, publisher: false, service: 0, tvvoo: 1 });
   assert.deepEqual(a.sources.map(s => [s.provider, s.status, s.score]), [['P', 'healthy', 94], ['Q', 'dead', 35]]);
   assert.deepEqual(a.sources.map(s => s.failures), [0, 3]);
+});
+
+test('poolStatus reports unchecked channels separately from cold channels', () => {
+  const uncheckedPool = buildPool({
+    direct: [{ id: 'asp:direct-u', name: 'U TV', sources: [{ url: 'https://secret.test/u.m3u8', provider: 'P', height: 720 }] }],
+  });
+  const unchecked = poolStatus(uncheckedPool, { rows: {} }, { now });
+  assert.deepEqual(unchecked.health.channels, { healthy: 0, degraded: 0, dead: 0, unchecked: 1, cold: 0 });
+  assert.deepEqual(unchecked.health.sources, { healthy: 0, degraded: 0, dead: 0, unchecked: 1 });
+
+  const coldPool = buildPool({ groups: [{ name: 'Cold TV', backup: 'bk-cold' }] });
+  const cold = poolStatus(coldPool, { rows: {} }, { now });
+  assert.deepEqual(cold.health.channels, { healthy: 0, degraded: 0, dead: 0, unchecked: 0, cold: 1 });
 });
 
 test('real data pool covers every direct channel and merges known aliases', async () => {
@@ -416,9 +445,10 @@ test('real data pool covers every direct channel and merges known aliases', asyn
 
 test('worker exposes the pool catalog, meta and status endpoints', async () => {
   const manifest = await call('/manifest.json');
-  assert.equal(manifest.body.catalogs[0].id, 'asp-live');
-  const menu = manifest.body.catalogs.find(c => c.id === 'asp-pool');
-  assert.ok(menu);
+  assert.equal(manifest.body.catalogs.length, 1);
+  const menu = manifest.body.catalogs[0];
+  assert.equal(menu.id, 'asp-pool');
+  assert.equal(menu.name, 'ARMAGEDDON LIVE');
   assert.equal(menu.type, 'tv');
   assert.deepEqual(menu.extra.slice(0, 2), [{ name: 'search' }, { name: 'skip' }]);
   const genreExtra = menu.extra.find(e => e.name === 'genre');
@@ -428,9 +458,8 @@ test('worker exposes the pool catalog, meta and status endpoints', async () => {
 
   const altManifest = await call('/tvvoo/manifest.json');
   assert.ok(altManifest.body.idPrefixes.includes('vavoo_'));
-  const altMenu = altManifest.body.catalogs.find(c => c.id === 'asp-pool');
-  assert.ok(altMenu);
-  assert.ok(altManifest.body.catalogs.some(c => c.id === 'vavoo_tv_tr'));
+  assert.equal(altManifest.body.id, manifest.body.id);
+  assert.deepEqual(altManifest.body.catalogs.map(c => c.id), ['asp-pool']);
 
   const all = await call('/catalog/tv/asp-pool.json');
   assert.ok(all.body.metas.length > directData.length);
@@ -483,8 +512,17 @@ test('worker exposes the pool catalog, meta and status endpoints', async () => {
   assert.equal(status.body.channelsList, undefined);
   assert.ok(!/https?:|m3u8|"url"/i.test(JSON.stringify(status.body)));
 
+  const combinedStatus = await call('/status.json');
+  assert.equal(combinedStatus.res.status, 200);
+  assert.equal(combinedStatus.body.status, 'ok');
+  assert.equal(combinedStatus.body.pool.channels, all.body.metas.length);
+  assert.equal(combinedStatus.body.health.channels, all.body.metas.length);
+  assert.equal(combinedStatus.body.health.pool.channels, all.body.metas.length);
+  assert.ok(!/https?:|m3u8|"url"/i.test(JSON.stringify(combinedStatus.body)));
+
   const health = await call('/health');
   assert.equal(health.body.status, 'ok');
+  assert.equal(health.body.channels, all.body.metas.length);
   assert.equal(health.body.pool.channels, all.body.metas.length);
   assert.ok(health.body.pool.providers >= 10);
 });
@@ -546,17 +584,31 @@ test('worker resolves pool streams with health-aware ordering and keeps legacy r
   assert.equal(cold.body.streams.length, 2);
 
   const listed = await call('/catalog/tv/asp-direct/search=fortuna.json');
-  assert.deepEqual(listed.body.metas.map(m => m.id), ['asp:direct-fortunatv']);
+  assert.deepEqual(listed.body.metas.map(m => m.id), ['asp:pool:direct-fortunatv']);
+  const legacyPool = await call('/catalog/tv/asp-live.json');
+  assert.ok(legacyPool.body.metas.length > directData.length);
+  assert.ok(legacyPool.body.metas.every(m => m.id.startsWith('asp:pool:')));
+  const liveShelf = await call('/catalog/tv/live-sports.json');
+  assert.deepEqual(liveShelf.body.metas.map(m => m.id), legacyPool.body.metas.map(m => m.id));
+  const dsCatalog = await call('/catalog/tv/dsmart-go.json');
+  assert.deepEqual(dsCatalog.body.metas.map(m => m.id), legacyPool.body.metas.map(m => m.id));
   const oldMeta = await call('/meta/tv/' + encodeURIComponent('asp:direct-trt1') + '.json');
   assert.equal(oldMeta.res.status, 200);
   assert.equal(oldMeta.body.meta.id, 'asp:direct-trt1');
-  const liveShelf = await call('/catalog/tv/live-sports.json');
-  assert.ok(liveShelf.body.metas.some(m => m.id === 'asp:live:direct-trtspor'));
-  const dsCatalog = await call('/catalog/tv/dsmart-go.json');
-  assert.ok(dsCatalog.body.metas.some(m => m.id === 'asp:ds:trt-1'));
+  const liveMeta = await call('/meta/tv/' + encodeURIComponent('asp:live:direct-trtspor') + '.json');
+  assert.equal(liveMeta.res.status, 200);
+  assert.equal(liveMeta.body.meta.id, 'asp:live:direct-trtspor');
+  assert.equal(liveMeta.body.meta.name, 'TRT Spor');
   const dsMeta = await call('/meta/tv/' + encodeURIComponent('asp:ds:trt-1') + '.json');
   assert.equal(dsMeta.res.status, 200);
   assert.equal(dsMeta.body.meta.id, 'asp:ds:trt-1');
+  const backupMeta = await call('/meta/tv/' + encodeURIComponent('asp:vavoo_TRT%201|group:tr') + '.json');
+  assert.equal(backupMeta.res.status, 200);
+  assert.equal(backupMeta.body.meta.id, 'asp:vavoo_TRT%201|group:tr');
+  assert.equal(backupMeta.body.meta.name, 'TRT 1');
+  const legacyAlt = await call('/tvvoo/catalog/tv/asp-direct.json');
+  assert.ok(legacyAlt.body.metas.length > directData.length);
+  assert.ok(legacyAlt.body.metas.every(m => m.id.startsWith('vavoo_pool_')));
 });
 
 test('pool streams resolve TvVoo and publisher lanes with mocked fetch', async () => {

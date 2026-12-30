@@ -4,8 +4,9 @@ import direct from './data/direct-tr.json' with { type: 'json' };
 import serviceConfig from './data/services.json' with { type: 'json' };
 import { buildPool, buildStateIndex, inferHeight, namesKey, poolStatus, providerRates, rankCandidates, selectPool } from './scripts/pool.mjs';
 import { fetchService } from './scripts/services.mjs';
+import { buildManifest, LEGACY_POOL_CATALOG_IDS, POOL_CATALOG_ID } from './scripts/catalog.mjs';
 const approved=channels.filter(c=>c.approved===true&&typeof c.rightsEvidence==='string'&&c.rightsEvidence.startsWith('https://')&&/^asp:[a-z0-9-]+$/.test(c.id));
-const manifest={id:'io.armageddon.live',version:'0.9.2',name:'ARMAGEDDON LIVE',description:'Türkiye • Doğrudan yayınlar ve TvVoo',resources:['catalog','meta','stream'],types:['tv'],idPrefixes:['asp:'],catalogs:[{type:'tv',id:'asp-live',name:'ARMAGEDDON LIVE'},{type:'tv',id:'asp-direct',name:'Türkiye • Doğrudan',extra:[{name:'search'},{name:'skip'}]}]};
+const manifest=buildManifest();
 const meta=c=>({id:c.id,type:'tv',name:c.name,...(c.poster?{poster:c.poster}:{})});
 function channelArt(m){
  if(!m?.name||!m.id)return m;
@@ -30,11 +31,8 @@ function json(body,status=200){
 const origin='https://tvvoo.stremio-italia.eu';
 const regions='tr it uk fr de pt es al nl ar bk ru ro pl bg'.split(' ');
 const names=['Türkiye','İtalya','Birleşik Krallık','Fransa','Almanya','Portekiz','İspanya','Arnavutluk','Hollanda','Arapça','Balkanlar','Rusya','Romanya','Polonya','Bulgaristan'];
-const tvvoo={id:'io.armageddon.live.tvvoo',name:'ARMAGEDDON LIVE • TvVoo',version:'1.4.2',
- description:'TvVoo üzerinden canlı TV',types:['tv'],idPrefixes:['vavoo_'],resources:['catalog','meta','stream'],
- catalogs:regions.map((code,i)=>({type:'tv',id:'vavoo_tv_'+code,name:'TvVoo • '+names[i],extra:[{name:'search'},{name:'skip'}]}))};
 function external(path){
- if(path==='/manifest.json')return json(tvvoo);
+ if(path==='/manifest.json')return json(manifest);
  const catalog=path.match(/^\/catalog\/tv\/vavoo_tv_([a-z]{2})(?:\/[^/]+)?\.json$/);
  const item=path.match(/^\/(meta|stream)\/tv\/([^/]+)\.json$/);
  let valid=catalog&&regions.includes(catalog[1]);
@@ -1083,8 +1081,6 @@ async function publisher(d){
 }
 
 const dsMenu={type:'tv',id:'dsmart-go',name:'D-Smart • Nuvio',extra:[{name:'search'},{name:'skip'}]};
-manifest.catalogs.push(dsMenu);
-tvvoo.catalogs.push(dsMenu);
 const byId=new Map(direct.map(c=>[c.id,c]));
 const byBackup=new Map(direct.filter(c=>c.backup).map(c=>[c.backup,c]));
 const dsByKey=new Map();
@@ -1406,34 +1402,9 @@ async function loadContext(env){
 }
 const poolGenreNames=new Map(basePool.genres.map(g=>[g.id,g.name]));
 const poolMeta=(entry,alt)=>({id:(alt?'vavoo_pool_':'asp:pool:')+entry.key,type:'tv',name:entry.name,...(entry.poster?{poster:entry.poster}:{})});
-const poolMenu={type:'tv',id:'asp-pool',name:'ARMAGEDDON • Yayın Havuzu',extra:[{name:'search'},{name:'skip'},{name:'genre',options:basePool.genres.map(g=>g.name)}]};
-manifest.catalogs.splice(1,0,poolMenu);
-tvvoo.catalogs.unshift(poolMenu);
-const sportRows=groups.filter(x=>x.name!=='EXXEN TV'&&(!x.name.startsWith('beIN')||x.name.startsWith('beIN SPORTS')));
-const shelves=new Map([
- ['live-sports',['Spor • Tüm kaynaklar',sportRows.sort((a,b)=>Number(!!b.feed)-Number(!!a.feed))]],
- ['live-bein',['beIN • TvVoo',groups.filter(x=>x.name.startsWith('beIN'))]],
- ['live-direct',['Doğrudan • Tüm yayınlar',direct.map(c=>({name:c.name,feed:c.id,poster:c.poster,backup:c.backup}))]]
-]);
-const unified=new Map();
-for(const [key,[name,list]] of shelves){
- const menu={...dsMenu,id:key,name};
- manifest.catalogs.push(menu);
- tvvoo.catalogs.push(menu);
- for(const row of list){
-  row.key=row.feed?'direct-'+row.feed.slice('asp:direct-'.length):namesKey(row.name);
-  if(row.feed)row.name=byId.get(row.feed).name;
-  unified.set(row.key,row);
- }
-}
-function liveMeta(row,alt){
- const id=(alt?'vavoo_live_':'asp:live:')+row.key;
- return {id,name:row.name,type:'tv',...(row.poster?{poster:row.poster}:{})};
-}
-
-function dsMeta(d,alt){
- const c=byId.get(d.feed);
- return {type:'tv',id:(alt?'vavoo_ds_':'asp:ds:')+d.slug,name:d.name+(d.trial?' • Deneme':''),...(c?.poster?{poster:c.poster}:{})};
+function entryMeta(entry,id,{trial=false}={}){
+ const name=entry.name+(trial&&entry.trial?' • Deneme':'');
+ return {id,type:'tv',name,...(entry.poster?{poster:entry.poster}:{}),genres:entry.genres.map(g=>poolGenreNames.get(g)||g),videos:[{id,title:name}]};
 }
 const POOL_FRESH_MS=6*3600*1000;
 function directCandidates(entry,state,now){
@@ -1505,67 +1476,69 @@ async function resolvePool(entry,env,ctx=null){
  response.headers.set('X-Source-Status',statuses.join(',')||'none');
  return response;
 }
-async function together(c,remote,d,env){
- const ctx=await loadContext(env);
- const entry=(c?.id&&ctx.pool.byDirectId.get(c.id))||(d?.slug&&ctx.pool.byListingSlug.get(d.slug))||(remote&&ctx.pool.byBackup.get(remote))||null;
- return entry?resolvePool(entry,env,ctx):json({streams:[]});
+// Resolve both canonical pool IDs and every legacy addon ID through the same pool.
+function findPoolEntry(pool,id,alt){
+ if(id.startsWith('asp:pool:'))return {entry:pool.byKey.get(id.slice(9))||null,kind:'pool'};
+ if(id.startsWith('vavoo_pool_'))return {entry:pool.byKey.get(id.slice(11))||null,kind:'pool'};
+ const livePrefix=alt?'vavoo_live_':'asp:live:';
+ if(id.startsWith(livePrefix)){
+  const key=id.slice(livePrefix.length);
+  return {entry:pool.byLiveKey.get(key)||pool.byKey.get(key)||pool.byListingSlug.get(key)||null,kind:'live'};
+ }
+ const dsPrefix=alt?'vavoo_ds_':'asp:ds:';
+ if(id.startsWith(dsPrefix)){
+  const slug=id.slice(dsPrefix.length);
+  return {entry:pool.byListingSlug.get(slug)||pool.byKey.get('ds-'+slug)||null,kind:'ds'};
+ }
+ if(!alt&&id.startsWith('asp:direct-')){
+  return {entry:pool.byDirectId.get(id)||pool.byKey.get('direct-'+id.slice('asp:direct-'.length))||null,kind:'direct'};
+ }
+ if(!alt&&id.startsWith('asp:vavoo_')){
+  const entry=pool.byBackup.get(id.slice(4));
+  return entry?{entry,kind:'backup'}:null;
+ }
+ if(alt&&id.startsWith('vavoo_')){
+  const entry=pool.byBackup.get(id);
+  return entry?{entry,kind:'backup'}:null;
+ }
+ return null;
 }
+const poolCatalogIds=new Set([POOL_CATALOG_ID,...LEGACY_POOL_CATALOG_IDS]);
 async function combinedRoute(path,env,query=''){
  const alt=path.startsWith('/tvvoo/');
  const p=alt?path.slice(6):path;
- const poolCat=p.match(/^\/catalog\/tv\/asp-pool(?:\/([^/]+))?\.json$/);
- if(poolCat){
-  const params=new URLSearchParams(poolCat[1]||String(query).replace(/^\?/,''));
+ if(p==='/manifest.json')return json(manifest);
+ const cat=p.match(/^\/catalog\/tv\/([^/]+)(?:\/([^/]+))?\.json$/);
+ if(cat&&poolCatalogIds.has(cat[1])){
+  const params=new URLSearchParams(cat[2]||String(query).replace(/^\?/,''));
   const skip=Number(params.get('skip')||0);
   if(!Number.isSafeInteger(skip)||skip<0)return json({metas:[]});
   const {pool}=await loadContext(env);
   const entries=selectPool(pool,{search:params.get('search')||'',genre:params.get('genre')||'',skip});
   return json({metas:entries.map(e=>poolMeta(e,alt))});
  }
- const shelf=p.match(/^\/catalog\/tv\/(live-sports|live-bein|live-direct)(?:\/([^/]+))?\.json$/);
- if(shelf){
-  const params=new URLSearchParams(shelf[2]||'');
-  const q=namesKey(params.get('search')||'');
-  return json({metas:shelves.get(shelf[1])[1].filter(x=>namesKey(x.name).includes(q)).slice(Math.max(0,Number(params.get('skip'))||0)).map(x=>liveMeta(x,alt))});
- }
- const cat=p.match(/^\/catalog\/tv\/dsmart-go(?:\/([^/]+))?\.json$/);
- if(cat){
-  const pars=new URLSearchParams(cat[1]||'');
-  const q=namesKey(pars.get('search')||'');
-  return json({metas:listings.filter(d=>d.slug!=='sinema-tv-2'&&namesKey(d.name).includes(q)).slice(Math.max(0,Number(pars.get('skip'))||0)).map(d=>dsMeta(d,alt))});
- }
  const m=p.match(/^\/(stream|meta)\/tv\/([^/]+)\.json$/);
  if(!m)return null;
  let id;
  try{id=decodeURIComponent(m[2])}catch{return json({error:'Invalid ID'},400)}
- const poolKey=id.startsWith('asp:pool:')?id.slice(9):id.startsWith('vavoo_pool_')?id.slice(11):null;
- if(poolKey!==null){
-  const ctx=await loadContext(env);
-  const entry=ctx.pool.byKey.get(poolKey);
-  if(!entry)return json({error:'Not found'},404);
-  if(m[1]==='meta')return json({meta:{...poolMeta(entry,id.startsWith('vavoo_pool_')),genres:entry.genres.map(g=>poolGenreNames.get(g)||g),videos:[{id,title:entry.name}]}});
-  return resolvePool(entry,env,ctx);
- }
- const prefix=alt?'vavoo_live_':'asp:live:';
- if(id.startsWith(prefix)){
-  const row=unified.get(id.slice(prefix.length));
-  if(!row)return json({error:'Not found'},404);
-  if(m[1]==='meta')return json({meta:{...liveMeta(row,alt),videos:[{id,title:row.name}]}});
-  if(!row.feed)return external('/stream/tv/'+encodeURIComponent(row.backup)+'.json');
-  return together(byId.get(row.feed),row.backup,dsByKey.get(row.feed),env);
- }
- if(id.startsWith(alt?'vavoo_ds_':'asp:ds:')){
-  const d=dsByKey.get(id.slice(alt?9:7));
-  if(!d)return m[1]==='stream'?json({streams:[]}):json({error:'Not found'},404);
-  if(m[1]==='meta')return json({meta:{...dsMeta(d,alt),videos:[{id,title:d.name}]}});
-  if(!d.feed&&d.backup&&!publishers[d.slug])return external('/stream/tv/'+encodeURIComponent(d.backup)+'.json');
-  return together(byId.get(d.feed),d.backup,d,env);
- }
- if(m[1]!=='stream')return null;
- const remote=alt?id:id.startsWith('asp:vavoo_')?id.slice(4):null;
- if(!remote)return null;
- const c=byBackup.get(remote),d=dsByBackup.get(remote)||dsByKey.get(c?.id);
- return c||d?together(c,remote,d,env):null;
+ const ctx=await loadContext(env);
+ const found=findPoolEntry(ctx.pool,id,alt);
+ if(!found)return null;
+ if(!found.entry)return json({error:'Not found'},404);
+ if(m[1]==='meta')return json({meta:entryMeta(found.entry,id,{trial:found.kind==='ds'})});
+ return resolvePool(found.entry,env,ctx);
+}
+function healthPayload(ctx,env){
+ const state=ctx.monitor;
+ const rows=Object.values(state.rows||{});
+ const providerNames=new Set(ctx.pool.channels.flatMap(e=>[...e.lanes.direct,...e.lanes.service].map(s=>s.provider)));
+ const serviceProviders=Object.values(ctx.sources.refresh?.providers||{});
+ return {status:'ok',channels:ctx.pool.channels.length,direct:direct.length,pool:{channels:ctx.pool.channels.length,providers:providerNames.size},services:{configured:serviceConfig.length,cached:ctx.sources.services.length,ok:serviceProviders.filter(p=>p.ok).length,failed:serviceProviders.filter(p=>!p.ok).length,refreshedAt:ctx.sources.refresh?.refreshedAt||null,checkedAt:ctx.sources.refresh?.checkedAt||null},monitor:!!env?.CHECKS,lastCheck:state.updated||null,checked:rows.length,healthy:rows.filter(r=>r.sources?.some(s=>s.failures===0)).length,backups:direct.filter(c=>c.backup).length};
+}
+function monitorStatus(ctx){
+ const state=ctx.monitor;
+ const rows=Object.values(state.rows||{});
+ return {updated:state.updated||null,checked:rows.length,healthy:rows.filter(r=>r.sources?.some(s=>s.failures===0)).length,backups:direct.filter(c=>c.backup).length,publishers:state.publishers||{}};
 }
 
 export default {
@@ -1596,6 +1569,12 @@ export default {
   const details=new URL(request.url).searchParams.has('details');
   return json(poolStatus(ctx.pool,ctx.state,{details}));
  }
+ if(path==='/status.json'){
+  const ctx=await loadContext(env);
+  const details=new URL(request.url).searchParams.has('details');
+  const pool=poolStatus(ctx.pool,ctx.state,{details});
+  return json({status:'ok',generatedAt:pool.generatedAt,health:healthPayload(ctx,env),pool,monitor:monitorStatus(ctx),tvvoo:{publishers:ctx.monitor.publishers||{}}});
+ }
  const merged=await combinedRoute(path,env,url.search);
  if(merged)return merged;
  if(path.startsWith('/tvvoo/')){
@@ -1607,7 +1586,7 @@ export default {
     if(res.ok){
      const data=await res.json();
      if(data.meta||Array.isArray(data.metas))return json(data);
-    }
+    }else await res.body?.cancel();
    }catch{}
   }
   return original;
@@ -1621,30 +1600,9 @@ export default {
  }
  if(path==='/'||path==='/health'){
   const ctx=await loadContext(env);
-  const state=ctx.monitor;
-  const rows=Object.values(state.rows||{});
-  const providerNames=new Set(ctx.pool.channels.flatMap(e=>[...e.lanes.direct,...e.lanes.service].map(s=>s.provider)));
-  const serviceProviders=Object.values(ctx.sources.refresh?.providers||{});
-  return json({status:'ok',channels:approved.length+direct.length,pool:{channels:ctx.pool.channels.length,providers:providerNames.size},services:{configured:serviceConfig.length,cached:ctx.sources.services.length,ok:serviceProviders.filter(p=>p.ok).length,failed:serviceProviders.filter(p=>!p.ok).length,refreshedAt:ctx.sources.refresh?.refreshedAt||null,checkedAt:ctx.sources.refresh?.checkedAt||null},monitor:!!env?.CHECKS,lastCheck:state.updated||null,checked:rows.length,healthy:rows.filter(r=>r.sources?.some(s=>s.failures===0)).length,backups:direct.filter(c=>c.backup).length});
+  return json(healthPayload(ctx,env));
  }
  if(path==='/manifest.json')return json(manifest);
- const legacy=path.match(/^\/catalog\/tv\/(asp-live|asp-direct)(?:\/([^/]+))?\.json$/);
- if(legacy){
-  const params=new URLSearchParams(legacy[2]||'');
-  const skip=Number(params.get('skip')||0);
-  if(!Number.isSafeInteger(skip)||skip<0)return json({metas:[]});
-  const q=(params.get('search')||'').toLocaleLowerCase('tr');
-  const local=approved.map(meta).concat(direct.map(c=>({...meta(c),name:c.name,posterShape:'square'})));
-  const page=items=>json({metas:items.filter(x=>!q||x.name.toLocaleLowerCase('tr').includes(q)).slice(skip)});
-  if(legacy[1]==='asp-direct')return page(direct.map(meta));
-  try{
-   const res=await fetch(origin+'/catalog/tv/vavoo_tv_tr.json',{signal:AbortSignal.timeout(12000)});
-   if(!res.ok)throw Error();
-   const {metas}=await res.json();
-   const remote=metas.filter(x=>x.id?.startsWith('vavoo_')&&x.id.endsWith('|group:tr')&&!byBackup.has(x.id)).map(x=>({...x,id:'asp:'+x.id}));
-   return page(local.concat(remote));
-  }catch{return local.length?page(local):json({error:'Catalog unavailable'},502);}
- }
  const match=path.match(/^\/(meta|stream)\/tv\/([^/]+)\.json$/);
  if(match){let id;try{id=decodeURIComponent(match[2]);}catch{return json({error:'Invalid ID'},400);}
  if(id.startsWith('asp:vavoo_')&&id.endsWith('|group:tr')){
@@ -1656,11 +1614,6 @@ export default {
    if(!res.ok||!m)return json({error:'Not found'},404);
    return json({meta:{...m,id,videos:[{id,title:m.name}]}});
   }catch{return json({error:'Metadata unavailable'},502);}
- }
- const feed=direct.find(x=>x.id===id);
- if(feed){
-  if(match[1]==='meta')return json({meta:{...meta(feed),videos:[{id,title:feed.name}]}});
-  return together(feed,feed.backup,dsByKey.get(feed.id),env);
  }
  const c=approved.find(x=>x.id===id);
  if(match[1]==='meta')return c?json({meta:meta(c)}):json({error:'Not found'},404);

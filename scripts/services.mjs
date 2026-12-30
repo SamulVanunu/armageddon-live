@@ -1,7 +1,9 @@
 // Additional runtime streaming services: normalize public provider catalogs
 // into pool channels with trusted HTTPS sources.
 
-import { GENRES, inferHeight, namesKey } from './pool.mjs';
+import { GENRES, channelStem, cleanChannelName, inferHeight, namesKey } from './pool.mjs';
+
+export { cleanChannelName };
 
 export const SERVICE_DEFAULT_MAX = 3;
 export const SERVICE_MAX_BYTES = 4_000_000;
@@ -33,20 +35,6 @@ export function categoryGenres(categories) {
     }
   }
   return GENRES.filter(g => wanted.has(g.id)).map(g => g.id);
-}
-
-export function cleanChannelName(name) {
-  let s = String(name ?? '').normalize('NFC').replace(/\s+/g, ' ').trim();
-  for (let i = 0; i < 4; i++) {
-    const next = s
-      .replace(/\s*[([][^)\]]*(?:\b(?:2160|1080|720|576|480|360|240)[pP]?\b|\b4K\b|\bUHD\b|Geo-blocked|Not 24\/7|FHD|HD|SD)[^)\]]*[)\]]\s*$/i, '')
-      .replace(/\s+(?:(?:2160|1080|720|576|480|360|240)[pP]?|4K|UHD|FHD|HD\+?|SD|RAW|H265|HEVC)\s*$/i, '')
-      .replace(/Ⓖ/g, '')
-      .trim();
-    if (next === s) break;
-    s = next;
-  }
-  return s || String(name ?? '').trim();
 }
 
 function isPublicHost(hostname) {
@@ -128,7 +116,7 @@ export function mergeServiceChannels(channels, maxPerChannel = SERVICE_DEFAULT_M
 export function parseM3UChannels(text, service) {
   const rows = [];
   const excluded = new Set((Array.isArray(service?.excludeHosts) ? service.excludeHosts : []).map(h => String(h).toLowerCase()));
-  const excludedNames = new Set((Array.isArray(service?.excludeNames) ? service.excludeNames : []).map(n => namesKey(n)));
+  const excludedNames = new Set((Array.isArray(service?.excludeNames) ? service.excludeNames : []).map(n => channelStem(n)));
   const upgradeHttp = service?.upgradeHttp === true;
   const sourceUrl = raw => {
     let text = typeof raw === 'string' ? raw.trim() : '';
@@ -147,9 +135,9 @@ export function parseM3UChannels(text, service) {
       const title = line.slice(line.lastIndexOf(',') + 1).trim();
       const rawName = title || attrs['tvg-name'] || '';
       const name = cleanChannelName(rawName);
-      if (excludedNames.has(namesKey(name))) { current = null; continue; }
+      if (excludedNames.has(channelStem(name))) { current = null; continue; }
       current = {
-        key: namesKey(name),
+        key: channelStem(name),
         name,
         poster: cleanHttpsUrl(attrs['tvg-logo']),
         genres: categoryGenres(attrs['group-title']),
@@ -188,7 +176,7 @@ export function parseIptvNexusChannels(text, service) {
   for (const c of data) {
     if (!c || typeof c.name !== 'string') continue;
     const name = cleanChannelName(c.name);
-    const key = namesKey(name);
+    const key = channelStem(name);
     if (!key) continue;
     const streams = (Array.isArray(c.streams) ? c.streams : []).slice().sort((a, b) =>
       Number(b?.health?.status === 'online') - Number(a?.health?.status === 'online')
@@ -221,7 +209,7 @@ export function parseUmutChannels(text, service) {
   for (const c of channels) {
     if (!c || typeof c.name !== 'string') continue;
     const name = cleanChannelName(c.name);
-    const key = namesKey(name);
+    const key = channelStem(name);
     const url = cleanHttpsUrl(c.url);
     if (!key || !url) continue;
     rows.push({
@@ -243,7 +231,7 @@ export function parseUsaTvNextChannels(text, service) {
   for (const m of metas) {
     if (!m || typeof m.name !== 'string') continue;
     const name = cleanChannelName(m.name);
-    const key = namesKey(name);
+    const key = channelStem(name);
     if (!key) continue;
     const sources = [];
     for (const s of Array.isArray(m.streams) ? m.streams : []) {

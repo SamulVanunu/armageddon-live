@@ -9,18 +9,46 @@ export function namesKey(s) {
   return String(s ?? '').toLowerCase().replace(/ı/g, 'i').normalize('NFD').replace(/[^a-z0-9]/g, '');
 }
 
-function channelStem(name) {
+// Provider spellings that refer to the same broadcast. Keys are canonical
+// channel stems after cleanChannelName() and trailing " TV" removal.
+const CHANNEL_ALIASES = new Map(Object.entries({
+  trtspor2: 'trtsporyildiz',
+  trt2kultursanat: 'trt2',
+  trt3tbmm: 'tbmm',
+  trt3tbmmtv: 'tbmm',
+  alzahratvturkish: 'alzahratvturkic',
+  ekolsports: 'ekolsport',
+  a2tv: 'a2',
+  discoveryid: 'investigationdiscovery',
+  ntvhaber: 'ntv',
+}));
+
+const QUALITY_TOKEN = '(?:2160|1440|1080|900|720|576|540|480|360|288|240)[pP]?|4K|UHD|FHD|HD\\+?|SD|RAW|H265|HEVC';
+const COUNTRY_TAG = 'Turkiye|Türkiye|Turkey|TÜRKİYE|UK|US|AR|NL|TR|DE|FR';
+
+export function cleanChannelName(name) {
   let s = String(name ?? '').normalize('NFC').replace(/\s+/g, ' ').trim();
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 6; i++) {
     const next = s
-      .replace(/\s*[([][^)\]]*(?:\b(?:2160|1080|720|576|480|360|240)[pP]?\b|\b4K\b|\bUHD\b|Geo-blocked|Not 24\/7|FHD|HD|SD)[^)\]]*[)\]]\s*$/i, '')
-      .replace(/\s+(?:(?:2160|1080|720|576|480|360|240)[pP]?|4K|UHD|FHD|HD\+?|SD|RAW|H265|HEVC)\s*$/i, '')
+      .replace(new RegExp(`\\s*[([][^)\\]]*(?:\\b(?:${QUALITY_TOKEN}|Geo-blocked|Not 24\\/7|${COUNTRY_TAG})\\b)[^)\\]]*[)\\]]\\s*$`, 'i'), '')
+      .replace(new RegExp(`\\s+(?:${QUALITY_TOKEN}|Geo-blocked|Not 24\\/7|${COUNTRY_TAG})\\s*$`, 'i'), '')
       .replace(/Ⓖ/g, '')
       .trim();
     if (next === s) break;
     s = next;
   }
-  return namesKey(s || name);
+  return s || String(name ?? '').trim();
+}
+
+// One canonical key for a broadcast across direct feeds, listings, groups and
+// runtime services. Display names keep their original wording.
+export function channelStem(name) {
+  const cleaned = cleanChannelName(name);
+  // Providers mix "Kanal TV" and "KanalTV" spellings for the same broadcast.
+  // Keep short names like ATV/NTV intact; they are not "<brand> TV".
+  const withoutTv = cleaned.length > 3 ? cleaned.replace(/(?:\s+TV|TV)$/i, '').trim() : cleaned;
+  const key = namesKey(withoutTv || cleaned || name);
+  return CHANNEL_ALIASES.get(key) || key;
 }
 
 // Terms are normalized substrings; a leading "=" means an exact stem match.
@@ -49,11 +77,11 @@ export function classifyGenres(name) {
 export function inferHeight(url = '', label = '') {
   const text = String(label || '');
   if (/\b(4k|uhd)\b/i.test(text)) return 2160;
-  const fromLabel = text.match(/(?:^|[^0-9])(2160|1080|720|576|480|360|240)\s*[pP]?(?=$|[^0-9])/);
+  const fromLabel = text.match(/(?:^|[^0-9])(2160|1440|1080|900|720|576|540|480|360|288|240)\s*[pP]?(?=$|[^0-9])/);
   if (fromLabel) return Number(fromLabel[1]);
   let path = String(url || '');
   try { path = new URL(path).pathname; } catch {}
-  const fromUrl = path.match(/(?:^|[^0-9])(1080|720|576|480|360)\s*[pP]?(?=$|[^0-9])/);
+  const fromUrl = path.match(/(?:^|[^0-9])(2160|1440|1080|900|720|576|540|480|360|288|240)\s*[pP]?(?=$|[^0-9])/);
   return fromUrl ? Number(fromUrl[1]) : 0;
 }
 
@@ -123,17 +151,18 @@ export function buildPool({ direct = [], listings = [], groups = [], publisherSl
     add(entry);
     link(byDirectId, d.id, entry);
     link(byLiveKey, entry.key, entry);
-    link(byStem, namesKey(d.name), entry);
+    link(byStem, channelStem(d.name), entry);
     addBackup(entry, d.backup);
   }
 
   for (const l of listings) {
     if (!l || typeof l.slug !== 'string') continue;
-    let entry = (l.feed && byDirectId.get(l.feed)) || (l.backup && byBackup.get(l.backup)) || byStem.get(namesKey(l.name)) || null;
+    const lStem = channelStem(l.name);
+    let entry = (l.feed && byDirectId.get(l.feed)) || (l.backup && byBackup.get(l.backup)) || byStem.get(lStem) || null;
     if (!entry) {
       entry = makeEntry('ds-' + l.slug, l.name, l.poster, 'listing');
       add(entry);
-      link(byStem, namesKey(l.name), entry);
+      link(byStem, lStem, entry);
     }
     if (!entry.listingSlug) entry.listingSlug = l.slug;
     link(byListingSlug, l.slug, entry);
@@ -145,11 +174,12 @@ export function buildPool({ direct = [], listings = [], groups = [], publisherSl
 
   for (const g of groups) {
     if (!g || typeof g.name !== 'string') continue;
-    let entry = (g.feed && byDirectId.get(g.feed)) || (g.backup && byBackup.get(g.backup)) || byStem.get(namesKey(g.name)) || null;
+    const gStem = channelStem(g.name);
+    let entry = (g.feed && byDirectId.get(g.feed)) || (g.backup && byBackup.get(g.backup)) || byStem.get(gStem) || null;
     if (!entry) {
       entry = makeEntry('g-' + namesKey(g.name), g.name, g.poster, 'group');
       add(entry);
-      link(byStem, namesKey(g.name), entry);
+      link(byStem, gStem, entry);
     }
     if (g.feed && !entry.directId) { entry.directId = g.feed; link(byDirectId, g.feed, entry); }
     if (g.backup) addBackup(entry, g.backup);
@@ -346,7 +376,7 @@ export function poolStatus(pool, state, { now = Date.now(), details = false } = 
   const providers = new Map();
   const laneChannels = { direct: 0, discover: 0, publisher: 0, service: 0, tvvoo: 0 };
   const sourceStates = { healthy: 0, degraded: 0, dead: 0, unchecked: 0 };
-  const channelStates = { healthy: 0, degraded: 0, dead: 0, cold: 0 };
+  const channelStates = { healthy: 0, degraded: 0, dead: 0, unchecked: 0, cold: 0 };
   let directSources = 0;
   let serviceSources = 0;
   const list = [];
@@ -358,9 +388,11 @@ export function poolStatus(pool, state, { now = Date.now(), details = false } = 
     if (entry.lanes.service.length) laneChannels.service++;
     if (entry.lanes.tvvoo.length) laneChannels.tvvoo++;
     let bestRank = -1;
+    let evaluated = 0;
     const detailSources = [];
 
     const evaluate = (candidate, lane) => {
+      evaluated++;
       const rec = byUrl.get(candidate.url);
       const fresh = !!(rec && rec.fresh);
       const failures = fresh ? rec.failures : null;
@@ -411,9 +443,10 @@ export function poolStatus(pool, state, { now = Date.now(), details = false } = 
       if (rank > bestRank) bestRank = rank;
     }
 
-    if (!entry.lanes.direct.length && !entry.lanes.service.length) channelStates.cold++;
+    if (!evaluated) channelStates.cold++;
     else if (bestRank === 3) channelStates.healthy++;
     else if (bestRank === 2) channelStates.degraded++;
+    else if (bestRank === 1) channelStates.unchecked++;
     else if (bestRank === 0) channelStates.dead++;
     else channelStates.cold++;
 
