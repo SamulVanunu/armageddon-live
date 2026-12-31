@@ -417,5 +417,62 @@
     "evidenceUrl": "https://europe.tv5monde.com/en/about/faq-99085",
     "alternateEvidenceUrl": "https://www.tivibu.com.tr/kanallar/tv5-monde",
     "platformEvidenceUrl": "https://tvplus.com.tr/destek/sss/tvplus-kanallari"
+  },
+  {
+    "id": "mjh-nz",
+    "name": "i.mjh.nz",
+    "homepage": "https://i.mjh.nz/",
+    "types": [
+      "m3u",
+      "epg",
+      "json"
+    ],
+    "approved": false,
+    "notes": "TV-only Kodi playlists (all/kodi-tv.m3u8 and world/kodi-tv.m3u8) integrated as runtime service mjh-nz. raw.m3u8 is majority radio, tvh-tv.m3u8 uses unsupported pipe://ffmpeg URLs, provider playlist paths return 404, and XML/JSON endpoints are EPG/metadata.",
+    "checkedDate": "2026-12-31"
+  },
+  {
+    "id": "xeriomy-nuvio-live-tv",
+    "name": "Nuvio Live TV",
+    "homepage": "https://github.com/xeriomy/nuvio-live-tv",
+    "types": [
+      "m3u"
+    ],
+    "approved": false,
+    "notes": "29-channel news/entertainment playlist at xeriomy.github.io; integrated as runtime service xeriomy-live. Stream rights and playback not verified.",
+    "checkedDate": "2026-12-31"
+  },
+  {
+    "id": "buddychewchew-app-m3u-generator",
+    "name": "app-m3u-generator",
+    "homepage": "https://github.com/BuddyChewChew/app-m3u-generator",
+    "types": [
+      "m3u"
+    ],
+    "approved": false,
+    "notes": "Daily generated FAST playlists via jmp2.uk. Pluto TV, Samsung TV Plus, Roku Channel and Tubi global playlists integrated with channel caps. Plex playlist skipped: stream URLs embed X-Plex-Token credentials and Plex endpoints return HTTP 451 from Turkey.",
+    "checkedDate": "2026-12-31"
+  },
+  {
+    "id": "moveonjoy",
+    "name": "MoveOnJoy",
+    "homepage": "http://fl2.moveonjoy.com/",
+    "types": [
+      "m3u"
+    ],
+    "approved": false,
+    "notes": "Not integrated: fl2.moveonjoy.com redirects to an administrative streamer portal and fl3.moveonjoy.com does not resolve; no usable public playlist found.",
+    "checkedDate": "2026-12-31"
+  },
+  {
+    "id": "iptvcat",
+    "name": "IPTV Cat",
+    "homepage": "https://iptvcat.net/",
+    "types": [
+      "discovery"
+    ],
+    "approved": false,
+    "notes": "Discovery/HTML guide; dynamic my_list/.m3u8 endpoint is not a stable dedicated runtime feed. Kept as research lead.",
+    "checkedDate": "2026-12-31"
   }
 ]

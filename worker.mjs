@@ -49,7 +49,8 @@ function external(path){
 const registry=env=>env.CHECKS.get(env.CHECKS.idFromName('tr-v1'));
 const sourceStore=env=>env.CHECKS.get(env.CHECKS.idFromName('sources-v1'));
 const SOURCE_BATCH=8;
-const SOURCE_SCAN_GAP_MS=90*1000;
+const SOURCE_SCAN_GAP_MS=60*1000;
+const SOURCE_ALARM_MS=60000;
 const SOURCE_FALLBACK_REFRESH_MS=30*60*1000;
 const SOURCE_RETRY_MS=5*60*1000;
 function allowed(next){
@@ -305,7 +306,7 @@ export class Monitor {
   const role=await this.db.get('role');
   if(role==='sources'){
    try{await this.runSourceScan()}
-   finally{await this.db.setAlarm(Date.now()+150000)}
+   finally{await this.db.setAlarm(Date.now()+SOURCE_ALARM_MS)}
    return;
   }
   const region=await this.db.get('region');
@@ -324,20 +325,20 @@ export class Monitor {
     const meta=(await this.db.get('sources:meta'))||{version:0,refreshedAt:0,checkedAt:0,providers:{}};
     const state=sourceStateFromDb(this.db,meta);
     if(Date.now()-(Number(meta.checkedAt)||0)>180000&&await this.db.getAlarm()===null){
-     await this.db.setAlarm(Date.now()+150000);
+     await this.db.setAlarm(Date.now()+SOURCE_ALARM_MS);
      this.ctx.waitUntil(this.alarm());
     }
     return json(state);
    }
    if(req.method==='POST'&&u.pathname==='/sources/check'){
     await this.runSourceScan();
-    if(await this.db.getAlarm()===null)await this.db.setAlarm(Date.now()+150000);
+    if(await this.db.getAlarm()===null)await this.db.setAlarm(Date.now()+SOURCE_ALARM_MS);
     const meta=(await this.db.get('sources:meta'))||{version:0,refreshedAt:0,checkedAt:0,providers:{}};
     return json(sourceStateFromDb(this.db,meta));
    }
    if(req.method==='POST'&&u.pathname==='/sources/tick'){
     const meta=(await this.db.get('sources:meta'))||{version:0,refreshedAt:0,checkedAt:0,providers:{}};
-    if(await this.db.getAlarm()===null)await this.db.setAlarm(Date.now()+150000);
+    if(await this.db.getAlarm()===null)await this.db.setAlarm(Date.now()+SOURCE_ALARM_MS);
     if(Date.now()-(Number(meta.checkedAt)||0)>=SOURCE_SCAN_GAP_MS&&!this.runningSources)this.ctx.waitUntil(this.runSourceScan());
     return json({ok:true,refreshedAt:Number(meta.refreshedAt)||0,checkedAt:Number(meta.checkedAt)||0,version:Number(meta.version)||0});
    }

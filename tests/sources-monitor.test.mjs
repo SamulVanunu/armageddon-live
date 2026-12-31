@@ -13,6 +13,15 @@ const CATALOG_URLS = {
   antensizPage: 'https://antensiztv.com.tr/',
   antensizPlaylist: 'https://m3u.ch/pl/antensiz-test.m3u',
   vavotv: 'https://gist.githubusercontent.com/Realist33/7a2bfb5452cd155bf1b9c8132708c0eb/raw/VavoTvKategoriliLogolu.m3u',
+  mjhTv: 'https://i.mjh.nz/all/kodi-tv.m3u8',
+  mjhWorld: 'https://i.mjh.nz/world/kodi-tv.m3u8',
+  iptvOrgGlobal: 'https://iptv-org.github.io/iptv/index.m3u',
+  freeTvGlobal: 'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8',
+  pluto: 'https://raw.githubusercontent.com/BuddyChewChew/app-m3u-generator/main/playlists/plutotv_all.m3u',
+  samsung: 'https://raw.githubusercontent.com/BuddyChewChew/app-m3u-generator/main/playlists/samsungtvplus_all.m3u',
+  roku: 'https://raw.githubusercontent.com/BuddyChewChew/app-m3u-generator/main/playlists/roku_all.m3u',
+  tubi: 'https://raw.githubusercontent.com/BuddyChewChew/app-m3u-generator/main/playlists/tubi_all.m3u',
+  xeriomy: 'https://xeriomy.github.io/nuvio-live-tv/nuvio-live.m3u8',
 };
 
 function makeDb() {
@@ -90,6 +99,15 @@ function makeFetchStub() {
     [CATALOG_URLS.antensizPage]: `<script>const M3U_URL = "${CATALOG_URLS.antensizPlaylist}";</script>`,
     [CATALOG_URLS.antensizPlaylist]: '#EXTM3U\n#EXTINF:-1 group-title="TR",Antensiz Kanal HD\nhttps://cdn.antensiz.test/live.m3u8\n',
     [CATALOG_URLS.vavotv]: '#EXTM3U\n#EXTINF:-1 group-title="Haber | RAW",Vavo Kanal HD\nhttp://cdn.vavo.test/live.m3u8\n',
+    [CATALOG_URLS.mjhTv]: '#EXTM3U\n#EXTINF:-1 group-title="Au",Mihj TV (720p)\nhttps://cdn.mjh.test/live.m3u8\n',
+    [CATALOG_URLS.mjhWorld]: '#EXTM3U\n#EXTINF:-1 group-title="World",Mihj World (1080p)\nhttps://cdn.mjh.test/world.m3u8\n',
+    [CATALOG_URLS.iptvOrgGlobal]: '#EXTM3U\n#EXTINF:-1 group-title="News",Global News HD\nhttps://cdn.iptvglobal.test/live.m3u8\n',
+    [CATALOG_URLS.freeTvGlobal]: '#EXTM3U\n#EXTINF:-1 group-title="UK",Free Global\nhttps://cdn.freeglobal.test/live.m3u8\n',
+    [CATALOG_URLS.pluto]: '#EXTM3U\n#EXTINF:-1 group-title="United States",Pluto Demo\nhttps://jmp2.uk/plu-demo.m3u8\n',
+    [CATALOG_URLS.samsung]: '#EXTM3U\n#EXTINF:-1 group-title="United States",Samsung Demo\nhttps://jmp2.uk/stvp-DEMO\n',
+    [CATALOG_URLS.roku]: '#EXTM3U\n#EXTINF:-1 group-title="News",Roku Demo\nhttps://jmp2.uk/rok-demo.m3u8\n',
+    [CATALOG_URLS.tubi]: '#EXTM3U\n#EXTINF:-1 group-title="Fast Tubi",Tubi Demo\nhttps://cdn.tubi.test/live.m3u8\n',
+    [CATALOG_URLS.xeriomy]: '#EXTM3U\n#EXTINF:-1 group-title="News",Xeriomy Demo\nhttps://cdn.xeriomy.test/live.m3u8\n',
   };
   const fetchImpl = async (url, opts) => {
     calls.push(String(url));
@@ -142,8 +160,8 @@ test('sources DO refreshes all configured catalogs once, then health-checks batc
 
     const stateRes = await monitor.fetch(sourceRequest('/sources/state'));
     const state = await stateRes.json();
-    assert.equal(state.services.length, 8);
-    assert.equal(state.services.reduce((n, s) => n + s.channels.length, 0), 9);
+    assert.equal(state.services.length, 16);
+    assert.equal(state.services.reduce((n, s) => n + s.channels.length, 0), 18);
     assert.deepEqual(state.services.find(s => s.id === 'anthology').channels[0].sources.map(s => s.url), [
       'https://cdn.anthology.test/live.m3u8',
       'https://cdn.anthology.test/yedek.m3u8',
@@ -160,7 +178,8 @@ test('sources DO refreshes all configured catalogs once, then health-checks batc
     assert.equal(state.refresh.providers['umut-iptv'].updatedAt, '2026-12-29 15:12:25 (TSİ)');
     assert.equal(state.refresh.providers.vavotv.ok, true);
     assert.deepEqual(state.services.find(s => s.id === 'vavotv').channels[0].sources.map(s => s.url), ['https://cdn.vavo.test/live.m3u8']);
-    assert.equal(stub.calls.length, 10, 'ten catalog requests including the rendered page and its playlist');
+    assert.equal(state.services.find(s => s.id === 'mjh-nz').channels.length, 2);
+    assert.equal(stub.calls.length, 19, 'nineteen catalog requests including the rendered page and its playlist');
 
     const checkRes = await monitor.fetch(sourceRequest('/sources/check', 'POST'));
     const checked = await checkRes.json();
@@ -176,13 +195,15 @@ test('sources DO refreshes all configured catalogs once, then health-checks batc
         assert.ok(s.check.latencyMs >= 0);
       }
     }
-    assert.equal(stub.calls.length, 28, '18 stream requests for the first nine health sources plus segment checks');
+    assert.equal(stub.calls.length, 37, '18 stream requests for the first nine health sources plus segment checks');
     const callsAfterCheck = stub.calls.length;
 
     const reused = await (await monitor.fetch(sourceRequest('/sources/check', 'POST'))).json();
     assert.equal(Object.keys(reused.rows).length, 8);
     assert.equal(stub.calls.length, callsAfterCheck, 'fresh cache and scan gap reuse stored health');
-    assert.ok(await db.getAlarm() > Date.now());
+    const alarmAt = await db.getAlarm();
+    assert.ok(alarmAt > Date.now());
+    assert.ok(alarmAt - Date.now() <= 65000, 'source scanner reschedules within one minute');
   });
 });
 
@@ -244,8 +265,9 @@ test('sources DO keeps cached channels on refresh failure, updates on success, p
     await db.put('sources:meta', meta);
     stub.clearStreamFail('https://cdn.nexus.test/live.m3u8');
     stub.setStreamFail('https://cdn.nexus.test/live.m3u8');
+    db.checks.get('svc:iptv-nexus:nexuskanal').time = 0;
     let pruned = await (await monitor.fetch(sourceRequest('/sources/check', 'POST'))).json();
-    assert.equal(pruned.services.length, 8);
+    assert.equal(pruned.services.length, 16);
     assert.equal(pruned.services.some(s => s.id === 'obsolete'), false);
     assert.equal(pruned.rows['svc:iptv-nexus:nexuskanal'].sources[0].failures, 1);
 
@@ -254,6 +276,7 @@ test('sources DO keeps cached channels on refresh failure, updates on success, p
       meta = await db.get('sources:meta');
       meta.checkedAt = 0;
       await db.put('sources:meta', meta);
+      db.checks.get('svc:iptv-nexus:nexuskanal').time = 0;
       pruned = await (await monitor.fetch(sourceRequest('/sources/check', 'POST'))).json();
       assert.equal(pruned.rows['svc:iptv-nexus:nexuskanal'].sources[0].failures, expected);
     }
@@ -263,6 +286,7 @@ test('sources DO keeps cached channels on refresh failure, updates on success, p
     meta = await db.get('sources:meta');
     meta.checkedAt = 0;
     await db.put('sources:meta', meta);
+    db.checks.get('svc:iptv-nexus:nexuskanal').time = 0;
     pruned = await (await monitor.fetch(sourceRequest('/sources/check', 'POST'))).json();
     assert.equal(pruned.rows['svc:iptv-nexus:nexuskanal'].sources[0].failures, 0);
   });

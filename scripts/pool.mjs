@@ -57,7 +57,7 @@ export function cleanChannelName(name) {
       .replace(/\s+\[[^\]]*\]\s*$/, '')
       .replace(new RegExp(`\\s*[([][^)\\]]*(?:\\b(?:${QUALITY_TOKEN}|Geo-blocked|Not 24\\/7|${COUNTRY_TAG})\\b)[^)\\]]*[)\\]]\\s*$`, 'i'), '')
       .replace(new RegExp(`\\s+(?:${QUALITY_TOKEN}|Geo-blocked|Not 24\\/7|${COUNTRY_TAG})\\s*$`, 'i'), '')
-      .replace(/Ⓖ/g, '')
+      .replace(/[ⒼⓈⓉ]/g, '')
       .trim();
     if (next === s) break;
     s = next;

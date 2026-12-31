@@ -12,14 +12,21 @@ const CATEGORY_GENRE = new Map(Object.entries({
   news: 'haber', haber: 'haber', '24hournews': 'haber',
   sports: 'spor', sport: 'spor', spor: 'spor', sportsnews: 'spor',
   kids: 'cocuk', children: 'cocuk', cocuk: 'cocuk', cartoons: 'cocuk',
+  animation: 'cocuk', kidsfamily: 'cocuk',
   movies: 'sinema', movie: 'sinema', series: 'sinema', sinema: 'sinema',
   sinemadizi: 'sinema', moviesseries: 'sinema', dizi: 'sinema', film: 'sinema',
+  classic: 'sinema', comedy: 'sinema', crime: 'sinema', crimedrama: 'sinema',
+  drama: 'sinema', romance: 'sinema', action: 'sinema', thriller: 'sinema',
   documentary: 'belgesel', documentaries: 'belgesel', belgesel: 'belgesel',
+  science: 'belgesel', sciencenature: 'belgesel', nature: 'belgesel', animals: 'belgesel', history: 'belgesel',
   music: 'muzik', muzik: 'muzik', radyo: 'muzik',
-  culture: 'kultur', religious: 'kultur', education: 'kultur', lifestyle: 'kultur',
+  culture: 'kultur', religious: 'kultur', education: 'kultur', educational: 'kultur', lifestyle: 'kultur',
   kultur: 'kultur', kulturdini: 'kultur', dini: 'kultur', egitim: 'kultur',
-  international: 'uluslararasi', uluslararasi: 'uluslararasi', avrupakktc: 'uluslararasi',
-  local: 'genel', general: 'genel', entertainment: 'genel', premium: 'genel',
+  cooking: 'kultur', travel: 'kultur', health: 'kultur', faith: 'kultur', faithfamily: 'kultur',
+  international: 'uluslararasi', uluslararasi: 'uluslararasi', avrupakktc: 'uluslararasi', world: 'uluslararasi',
+  legislative: 'haber', business: 'haber',
+  sportsoutdoors: 'spor', outdoor: 'spor', automotorsports: 'spor',
+  local: 'genel', general: 'genel', entertainment: 'genel', premium: 'genel', tventertainment: 'genel',
   latino: 'genel', top50: 'genel', yerel: 'genel', ulusal: 'genel', '4ktr': 'genel',
   yerelbolgesel: 'genel',
   sporkanallari: 'spor', haberkanallari: 'haber', sinemakanallari: 'sinema',
@@ -30,10 +37,13 @@ const CATEGORY_GENRE = new Map(Object.entries({
 export function categoryGenres(categories) {
   const wanted = new Set();
   for (const category of Array.isArray(categories) ? categories : [categories]) {
-    const text = String(category ?? '');
-    const mapped = CATEGORY_GENRE.get(namesKey(text)) || CATEGORY_GENRE.get(namesKey(text.split('|')[0]));
-    for (const id of Array.isArray(mapped) ? mapped : [mapped]) {
-      if (id && id !== 'genel') wanted.add(id);
+    for (const part of String(category ?? '').split(/[|;,]/)) {
+      const text = part.replace(/\([^)]*\)/g, ' ').trim();
+      if (!text) continue;
+      const mapped = CATEGORY_GENRE.get(namesKey(text));
+      for (const id of Array.isArray(mapped) ? mapped : [mapped]) {
+        if (id && id !== 'genel') wanted.add(id);
+      }
     }
   }
   return GENRES.filter(g => wanted.has(g.id)).map(g => g.id);
@@ -187,12 +197,17 @@ export function parseM3UChannels(text, service) {
   const excludedNames = new Set((Array.isArray(service?.excludeNames) ? service.excludeNames : []).map(n => channelStem(n)));
   const namePrefixes = (Array.isArray(service?.stripNamePrefixes) ? service.stripNamePrefixes : []).map(p => String(p).toLowerCase());
   const upgradeHttp = service?.upgradeHttp === true;
+  const isExcludedHost = host => {
+    const name = String(host || '').toLowerCase();
+    for (const blocked of excluded) if (name === blocked || name.endsWith('.' + blocked)) return true;
+    return false;
+  };
   const sourceUrl = raw => {
     let text = typeof raw === 'string' ? raw.trim() : '';
     if (upgradeHttp && /^http:\/\//i.test(text)) text = 'https://' + text.slice(7);
     const url = cleanHttpsUrl(text);
     if (!url) return null;
-    try { if (excluded.has(new URL(url).hostname.toLowerCase())) return null; } catch { return null; }
+    try { if (isExcludedHost(new URL(url).hostname)) return null; } catch { return null; }
     return url;
   };
   let current = null;
@@ -332,6 +347,26 @@ export function parseUsaTvNextChannels(text, service) {
   return rows;
 }
 
+function capServiceChannels(channels, maxChannels) {
+  const max = Math.floor(Number(maxChannels));
+  if (!Number.isFinite(max) || max <= 0 || channels.length <= max) return channels;
+  return channels
+    .map((channel, index) => ({
+      channel,
+      index,
+      height: Math.max(0, ...channel.sources.map(source => Number(source.height) || 0)),
+    }))
+    .sort((a, b) =>
+      b.height - a.height
+      || b.channel.sources.length - a.channel.sources.length
+      || b.channel.genres.length - a.channel.genres.length
+      || a.index - b.index
+    )
+    .slice(0, max)
+    .sort((a, b) => a.index - b.index)
+    .map(item => item.channel);
+}
+
 export function parseServicePayloads(service, payloads) {
   const list = (Array.isArray(payloads) ? payloads : [payloads]).filter(x => typeof x === 'string');
   const parsed = [];
@@ -350,8 +385,9 @@ export function parseServicePayloads(service, payloads) {
     else throw Error('invalid-endpoint');
     parsed.push(...rows);
   }
+  const merged = mergeServiceChannels(parsed, service.maxPerChannel, service.preserveSourceOrder === true);
   return {
-    channels: sortChannels(mergeServiceChannels(parsed, service.maxPerChannel, service.preserveSourceOrder === true)),
+    channels: sortChannels(capServiceChannels(merged, service.maxChannels)),
     updatedAt,
   };
 }

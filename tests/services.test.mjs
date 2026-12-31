@@ -23,6 +23,8 @@ test('cleanChannelName strips quality and decoration suffixes', () => {
   assert.equal(cleanChannelName('[Not 24/7] Kanal D (720p) [Geo-blocked]'), '[Not 24/7] Kanal D');
   assert.equal(cleanChannelName('  A Haber   HD  '), 'A Haber');
   assert.equal(cleanChannelName('beIN SPORTS 1 FHD'), 'beIN SPORTS 1');
+  assert.equal(cleanChannelName('Kanali 7 Ⓢ'), 'Kanali 7');
+  assert.equal(cleanChannelName('CNA Ⓣ'), 'CNA');
   assert.equal(cleanChannelName(''), '');
 });
 
@@ -46,6 +48,14 @@ test('categoryGenres maps provider categories to pool genres', () => {
   assert.deepEqual(categoryGenres(['Avrupa & KKTC']), ['uluslararasi']);
   assert.deepEqual(categoryGenres(['4K TR']), []);
   assert.deepEqual(categoryGenres(['Ulusal | RAW']), []);
+  assert.deepEqual(categoryGenres(['Classic;Comedy;Public;Series']), ['sinema']);
+  assert.deepEqual(categoryGenres(['Documentaries (EN)']), ['belgesel']);
+  assert.deepEqual(categoryGenres(['Animation;Kids']), ['cocuk']);
+  assert.deepEqual(categoryGenres(['Science & Nature']), ['belgesel']);
+  assert.deepEqual(categoryGenres(['Faith & Family']), ['kultur']);
+  assert.deepEqual(categoryGenres(['Sports & Outdoors']), ['spor']);
+  assert.deepEqual(categoryGenres(['Auto & Motorsports']), ['spor']);
+  assert.deepEqual(categoryGenres(['TV & Entertainment']), []);
 });
 
 test('M3U parser keeps public HTTPS streams and infers quality from raw names', () => {
@@ -118,7 +128,7 @@ https://www.youtube.com/watch?v=abc
 https://kool.ws/live/play/123
 #EXTINF:-1,Direct
 https://cdn.test/direct.m3u8
-`, { ...service('Anthology'), excludeHosts: ['kool.ws', 'www.youtube.com'] });
+`, { ...service('Anthology'), excludeHosts: ['kool.ws', 'youtube.com'] });
   assert.equal(filtered.length, 2);
   assert.equal(filtered.find(c => c.name === 'Embed Only'), undefined);
   assert.deepEqual(filtered.find(c => c.name === 'Blocked Host').sources.map(s => s.url), ['https://cdn.test/backup.m3u8']);
@@ -208,6 +218,56 @@ test('VavoTV runtime service config is registered with safe HTTPS upgrades', () 
   assert.equal(vavo.upgradeHttp, true);
   assert.deepEqual(vavo.stripNamePrefixes, ['4K TR:']);
   assert.ok(vavo.endpoints.some(url => url.startsWith('https://gist.githubusercontent.com/Realist33/7a2bfb5452cd155bf1b9c8132708c0eb/raw/')));
+  assert.equal(new Set(config.map(s => s.id)).size, config.length);
+});
+
+test('parseServicePayloads caps oversized catalogs by quality, source count and original order', () => {
+  const payload = `#EXTM3U
+#EXTINF:-1,Low One
+https://cdn.test/low-one.m3u8
+#EXTINF:-1,High Two (1080p)
+https://cdn.test/high-two.m3u8
+#EXTINF:-1,Low Two
+https://cdn.test/low-two-a.m3u8
+#EXTINF:-1,Low Two
+https://cdn.test/low-two-b.m3u8
+#EXTINF:-1,Low Three
+https://cdn.test/low-three.m3u8
+`;
+  const cfg = { id: 'capped', name: 'Capped', format: 'm3u', maxChannels: 2 };
+  const parsed = parseServicePayloads(cfg, [payload]);
+  assert.deepEqual(parsed.channels.map(c => c.name), ['High Two', 'Low Two']);
+  assert.equal(parsed.channels.find(c => c.name === 'Low Two').sources.length, 2);
+  assert.equal(parseServicePayloads({ ...cfg, maxChannels: 0 }, [payload]).channels.length, 4);
+  assert.equal(parseServicePayloads({ ...cfg, maxChannels: undefined }, [payload]).channels.length, 4);
+});
+
+test('global feed services are registered with bounded caps and maintained endpoints', () => {
+  const config = JSON.parse(fs.readFileSync(new URL('../data/services.json', import.meta.url), 'utf8'));
+  const byId = new Map(config.map(s => [s.id, s]));
+  const expected = {
+    'mjh-nz': ['https://i.mjh.nz/all/kodi-tv.m3u8', 'https://i.mjh.nz/world/kodi-tv.m3u8'],
+    'xeriomy-live': ['https://xeriomy.github.io/nuvio-live-tv/nuvio-live.m3u8'],
+    'iptv-org-global': ['https://iptv-org.github.io/iptv/index.m3u'],
+    'free-tv-global': ['https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8'],
+    'pluto-tv': ['https://raw.githubusercontent.com/BuddyChewChew/app-m3u-generator/main/playlists/plutotv_all.m3u'],
+    'samsung-tv-plus': ['https://raw.githubusercontent.com/BuddyChewChew/app-m3u-generator/main/playlists/samsungtvplus_all.m3u'],
+    'roku-channel': ['https://raw.githubusercontent.com/BuddyChewChew/app-m3u-generator/main/playlists/roku_all.m3u'],
+    'tubi-tv': ['https://raw.githubusercontent.com/BuddyChewChew/app-m3u-generator/main/playlists/tubi_all.m3u'],
+  };
+  for (const [id, endpoints] of Object.entries(expected)) {
+    const svc = byId.get(id);
+    assert.ok(svc, `missing service ${id}`);
+    assert.equal(svc.format, 'm3u');
+    assert.deepEqual(svc.endpoints, endpoints);
+    assert.ok(svc.endpoints.every(url => url.startsWith('https://')));
+    assert.ok(svc.maxChannels > 0 && svc.maxChannels <= 250);
+    assert.ok(svc.maxPerChannel >= 1 && svc.maxPerChannel <= 3);
+    assert.ok(svc.refreshMinutes >= 30);
+  }
+  assert.ok(byId.get('free-tv-global').excludeHosts.includes('youtube.com'));
+  assert.ok(byId.get('free-tv-global').excludeHosts.includes('twitch.tv'));
+  assert.ok(byId.get('iptv-org-global').excludeHosts.includes('youtube.com'));
   assert.equal(new Set(config.map(s => s.id)).size, config.length);
 });
 
@@ -371,6 +431,11 @@ test('fetchService fetches endpoints, reports per-endpoint warnings and enforces
   assert.deepEqual(result.stats, { channels: 1, sources: 1, endpoints: 2, errors: ['http-503'] });
   assert.equal(result.channels[0].name, 'Good');
   assert.ok(result.fetchedAt > 0);
+  const capped = await fetchService({ ...svc, maxChannels: 1, endpoints: ['https://demo.test/good.m3u'] },
+    async () => new Response(m3u + '#EXTINF:-1,Second (1080p)\nhttps://cdn.test/second.m3u8\n'));
+  assert.equal(capped.channels.length, 1);
+  assert.equal(capped.channels[0].name, 'Second');
+  assert.equal(capped.stats.channels, 1);
 
   await assert.rejects(fetchService(svc, async () => new Response('x', { status: 503 })), /http-503/);
   await assert.rejects(fetchService({ ...svc, endpoints: ['https://demo.test/good.m3u'], maxBytes: 10 }, async () => new Response(m3u)), /too-large/);

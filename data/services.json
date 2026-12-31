@@ -111,5 +111,122 @@
     ],
     "refreshMinutes": 60,
     "maxPerChannel": 3
+  },
+  {
+    "id": "mjh-nz",
+    "name": "i.mjh.nz",
+    "homepage": "https://i.mjh.nz/",
+    "format": "m3u",
+    "endpoints": [
+      "https://i.mjh.nz/all/kodi-tv.m3u8",
+      "https://i.mjh.nz/world/kodi-tv.m3u8"
+    ],
+    "refreshMinutes": 60,
+    "maxPerChannel": 2,
+    "maxChannels": 250
+  },
+  {
+    "id": "xeriomy-live",
+    "name": "Nuvio Live TV",
+    "homepage": "https://github.com/xeriomy/nuvio-live-tv",
+    "format": "m3u",
+    "endpoints": [
+      "https://xeriomy.github.io/nuvio-live-tv/nuvio-live.m3u8"
+    ],
+    "refreshMinutes": 60,
+    "maxPerChannel": 2,
+    "maxChannels": 50
+  },
+  {
+    "id": "iptv-org-global",
+    "name": "IPTV-org Global",
+    "homepage": "https://github.com/iptv-org/iptv",
+    "format": "m3u",
+    "endpoints": [
+      "https://iptv-org.github.io/iptv/index.m3u"
+    ],
+    "excludeHosts": [
+      "youtube.com",
+      "youtu.be",
+      "twitch.tv",
+      "facebook.com",
+      "instagram.com",
+      "tiktok.com",
+      "dailymotion.com",
+      "vimeo.com"
+    ],
+    "refreshMinutes": 120,
+    "maxPerChannel": 2,
+    "maxChannels": 250
+  },
+  {
+    "id": "free-tv-global",
+    "name": "Free-TV Global",
+    "homepage": "https://github.com/Free-TV/IPTV",
+    "format": "m3u",
+    "endpoints": [
+      "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8"
+    ],
+    "excludeHosts": [
+      "youtube.com",
+      "youtu.be",
+      "twitch.tv",
+      "facebook.com",
+      "instagram.com",
+      "tiktok.com",
+      "dailymotion.com",
+      "vimeo.com"
+    ],
+    "refreshMinutes": 120,
+    "maxPerChannel": 2,
+    "maxChannels": 150
+  },
+  {
+    "id": "pluto-tv",
+    "name": "Pluto TV",
+    "homepage": "https://github.com/BuddyChewChew/app-m3u-generator",
+    "format": "m3u",
+    "endpoints": [
+      "https://raw.githubusercontent.com/BuddyChewChew/app-m3u-generator/main/playlists/plutotv_all.m3u"
+    ],
+    "refreshMinutes": 120,
+    "maxPerChannel": 2,
+    "maxChannels": 120
+  },
+  {
+    "id": "samsung-tv-plus",
+    "name": "Samsung TV Plus",
+    "homepage": "https://github.com/BuddyChewChew/app-m3u-generator",
+    "format": "m3u",
+    "endpoints": [
+      "https://raw.githubusercontent.com/BuddyChewChew/app-m3u-generator/main/playlists/samsungtvplus_all.m3u"
+    ],
+    "refreshMinutes": 120,
+    "maxPerChannel": 2,
+    "maxChannels": 120
+  },
+  {
+    "id": "roku-channel",
+    "name": "The Roku Channel",
+    "homepage": "https://github.com/BuddyChewChew/app-m3u-generator",
+    "format": "m3u",
+    "endpoints": [
+      "https://raw.githubusercontent.com/BuddyChewChew/app-m3u-generator/main/playlists/roku_all.m3u"
+    ],
+    "refreshMinutes": 120,
+    "maxPerChannel": 2,
+    "maxChannels": 80
+  },
+  {
+    "id": "tubi-tv",
+    "name": "Tubi",
+    "homepage": "https://github.com/BuddyChewChew/app-m3u-generator",
+    "format": "m3u",
+    "endpoints": [
+      "https://raw.githubusercontent.com/BuddyChewChew/app-m3u-generator/main/playlists/tubi_all.m3u"
+    ],
+    "refreshMinutes": 120,
+    "maxPerChannel": 2,
+    "maxChannels": 80
   }
 ]
