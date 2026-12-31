@@ -84,7 +84,7 @@ The `sources-v1` Durable Object stores one normalized snapshot per service plus 
 
 - A service is refreshed when its `refreshMinutes` interval is due; failures retry after 5 minutes and keep the previous cached snapshot instead of dropping channels.
 - Failed or removed services are reflected in `refresh.providers` (`ok`, `error`); removed cache rows and health rows are pruned.
-- Health checks verify playable HLS/MPEG-TS media, record latency and consecutive failures, and update 8 channels per scan (one check batch per minute, keeping a full pass inside the 6-hour freshness window). A refresh pass skips health checks to keep subrequest budgets bounded.
+- Health checks verify playable HLS/MPEG-TS media (including encrypted HLS segments declared with `#EXT-X-KEY`), record latency and consecutive failures, and update 8 channels per scan (one check batch per minute, keeping a full pass inside the 6-hour freshness window). Each batch round-robins across services so large catalogs cannot leave newer services unchecked for hours. A refresh pass skips health checks to keep subrequest budgets bounded.
 - Service health feeds the same provider rates, circuit breaker and stream ranking as direct lanes. Service candidates are labelled `Servis • <provider> • <height>`.
 
 ### Scoring and rotation
@@ -99,9 +99,10 @@ Each candidate gets a 0–100 score built from five parts:
 
 Ranking rules:
 
+- Fresh health status is the first ranking tier: healthy sources rank before unchecked sources, then degraded sources, then dead sources. Score (quality, provider reliability, latency and lane) orders candidates within the same tier, so an unchecked 1080p URL cannot displace a verified working stream.
 - Duplicate URLs are collapsed, keeping the highest-scoring copy.
 - Sources with three or more consecutive failures are circuit-broken and omitted while a non-dead source exists; they are returned only when every source is dead.
-- Candidates with the same score rotate in 10-minute buckets using a hash of the channel key, spreading load across equal mirrors without randomizing per request.
+- Candidates with the same health tier and score rotate in 10-minute buckets using a hash of the channel key, spreading load across equal mirrors without randomizing per request.
 - Ties are broken deterministically by lane, height and URL before rotation.
 
 ### Worker endpoints

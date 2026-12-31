@@ -311,6 +311,17 @@ test('rankCandidates deduplicates, circuit-breaks and rotates score ties', () =>
     { url: 'https://x.test/c.m3u8', provider: 'P', height: 1080, lane: 'direct' },
   ], { now: baseBucket, key: 'k', rates, bucketMs });
   assert.deepEqual(lanePref.map(c => c.lane), ['direct', 'publisher', 'tvvoo']);
+
+  const verified = {
+    url: 'https://x.test/verified-low.m3u8', provider: 'P', height: 240,
+    failures: 0, checkedAt: baseBucket, latencyMs: 1000, lane: 'tvvoo',
+  };
+  const unchecked = {
+    url: 'https://x.test/unchecked-hd.m3u8', provider: 'Q', height: 1080,
+    lane: 'direct',
+  };
+  const healthFirst = rankCandidates([unchecked, verified], { now: baseBucket, key: 'k', rates: { P: 0.1, Q: 1 }, bucketMs });
+  assert.deepEqual(healthFirst.map(c => c.url), [verified.url, unchecked.url]);
 });
 
 test('poolStatus reports lanes, genres, health and providers without leaking URLs', () => {

@@ -3,7 +3,7 @@
 import { GENRES } from './pool.mjs';
 
 export const ADDON_ID = 'io.armageddon.live';
-export const ADDON_VERSION = '1.2.0';
+export const ADDON_VERSION = '1.2.1';
 export const POOL_CATALOG_ID = 'asp-pool';
 export const POOL_CATALOG_NAME = 'ARMAGEDDON LIVE';
 

@@ -338,6 +338,15 @@ export function scoreCandidate(candidate, { now = Date.now(), rates = {} } = {})
   };
 }
 
+function healthTier(candidate, now) {
+  const known = candidate.failures !== null && candidate.failures !== undefined;
+  const fresh = candidate.checkedAt != null && now - candidate.checkedAt <= STALE_MS;
+  if (!known || !fresh) return 2;
+  if (Number(candidate.failures) <= 0) return 3;
+  if (Number(candidate.failures) >= DEAD_FAILURES) return 0;
+  return 1;
+}
+
 function hashKey(s) {
   let h = 2166136261;
   const text = String(s);
@@ -361,7 +370,8 @@ export function rankCandidates(candidates, { now = Date.now(), key = '', rates =
   const list = [...best.values()];
   const alive = list.filter(c => !(Number(c.failures) >= DEAD_FAILURES));
   const dead = list.filter(c => Number(c.failures) >= DEAD_FAILURES);
-  const cmp = (a, b) => b.score - a.score
+  const cmp = (a, b) => healthTier(b, now) - healthTier(a, now)
+    || b.score - a.score
     || (LANE_ORDER[a.lane] ?? 9) - (LANE_ORDER[b.lane] ?? 9)
     || (Number(b.height) || 0) - (Number(a.height) || 0)
     || String(a.url).localeCompare(String(b.url));
@@ -372,7 +382,7 @@ export function rankCandidates(candidates, { now = Date.now(), key = '', rates =
   const bucket = Math.floor(now / bucketMs);
   for (let i = 0; i < alive.length;) {
     let j = i + 1;
-    while (j < alive.length && alive[j].score === alive[i].score) j++;
+    while (j < alive.length && healthTier(alive[j], now) === healthTier(alive[i], now) && alive[j].score === alive[i].score) j++;
     const n = j - i;
     if (n > 1) {
       const offset = (hashKey(key) + bucket) % n;

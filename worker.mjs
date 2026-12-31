@@ -79,10 +79,15 @@ async function readPart(url,limit,info=null,depth=0){
  return out.subarray(0,n);
 }
 const decode=b=>new TextDecoder().decode(b);
+function looksLikeTextBody(b){
+ const head=decode(b.subarray(0,256)).replace(/^\uFEFF/,'').trimStart().toLowerCase();
+ return !head||head.startsWith('#extm3u')||head.startsWith('<!doctype')||head.startsWith('<html')||head.startsWith('<?xml')||head.startsWith('{')||head.startsWith('[');
+}
 async function playsInner(url,report={}){
  const fail=why=>{report.reason=why;return false};
  try{
   const host=new URL(url).hostname;
+  let encrypted=false;
   for(let step=0;step<4;step++){
    report.step=step+1;
    const info={url};
@@ -90,8 +95,10 @@ async function playsInner(url,report={}){
    url=info.url;
    if(b.length>4096&&[0,188,376,564,752].every(i=>b[i]===71))return true;
    if(b.length>4096&&['styp','moof'].includes(decode(b.slice(4,8))))return true;
+   if(encrypted&&b.length>=188&&!looksLikeTextBody(b))return true;
    const body=decode(b).trim();
    if(!body.startsWith('#EXTM3U'))return fail('unexpected-content');
+   if(/^#EXT-X-KEY:.*METHOD=(?:AES-128|SAMPLE-AES)/mi.test(body))encrypted=true;
    const lines=body.split(/\r?\n/).map(x=>x.trim()).filter(x=>x&&!x.startsWith('#'));
    const link=body.includes('#EXTINF:')?lines.at(-2)||lines[0]:lines[0];
    if(!link)return fail('empty-playlist');
@@ -268,8 +275,26 @@ async function scanSources(db){
 
  if(!refreshed&&now-(Number(meta.checkedAt)||0)>=SOURCE_SCAN_GAP_MS&&targets.length){
   const seen=new Map(db.sql.exec('SELECT k,t FROM source_checks').toArray().map(row=>[row.k,Number(row.t)||0]));
-  targets.sort((a,b)=>(seen.get(a.healthKey)||0)-(seen.get(b.healthKey)||0)||a.healthKey.localeCompare(b.healthKey));
-  const batch=targets.slice(0,SOURCE_BATCH);
+  const serviceChecks=new Map();
+  for(const target of targets){
+   if(seen.has(target.healthKey))serviceChecks.set(target.serviceId,(serviceChecks.get(target.serviceId)||0)+1);
+  }
+  const scanTime=target=>seen.has(target.healthKey)?seen.get(target.healthKey):1;
+  const batch=[];
+  const picked=new Set();
+  const compare=(a,b)=>scanTime(a)-scanTime(b)
+   ||(serviceChecks.get(a.serviceId)||0)-(serviceChecks.get(b.serviceId)||0)
+   ||a.healthKey.localeCompare(b.healthKey);
+  while(batch.length<SOURCE_BATCH&&picked.size<targets.length){
+   let best=null;
+   for(const target of targets){
+    if(picked.has(target))continue;
+    if(!best||compare(target,best)<0)best=target;
+   }
+   picked.add(best);
+   batch.push(best);
+   serviceChecks.set(best.serviceId,(serviceChecks.get(best.serviceId)||0)+1);
+  }
   await Promise.all(batch.map(async target=>{
    const previousRow=db.sql.exec('SELECT data FROM source_checks WHERE k=?',target.healthKey).toArray()[0];
    let old=null;

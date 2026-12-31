@@ -207,6 +207,26 @@ test('sources DO refreshes all configured catalogs once, then health-checks batc
   });
 });
 
+test('source scanner round-robins services so large catalogs cannot starve newer services', async () => {
+  const db = makeDb();
+  const stub = makeFetchStub();
+  const monitor = new Monitor({ storage: db, waitUntil: () => {} });
+
+  await withFetch(stub, async () => {
+    await monitor.fetch(sourceRequest('/sources/check', 'POST'));
+    const firstBatch = await (await monitor.fetch(sourceRequest('/sources/check', 'POST'))).json();
+    assert.equal(Object.keys(firstBatch.rows).length, 8);
+    let meta = await db.get('sources:meta');
+    meta.checkedAt = 0;
+    await db.put('sources:meta', meta);
+    const afterTwo = await (await monitor.fetch(sourceRequest('/sources/check', 'POST'))).json();
+    assert.equal(Object.keys(afterTwo.rows).length, 16);
+    for (const service of ['antensiztv', 'vavotv', 'pluto-tv', 'roku-channel', 'samsung-tv-plus', 'tubi-tv', 'xeriomy-live']) {
+      assert.ok(Object.keys(afterTwo.rows).some(key => key.startsWith(`svc:${service}:`)), `${service} should be checked within the first two batches`);
+    }
+  });
+});
+
 test('sources DO keeps cached channels on refresh failure, updates on success, prunes stale rows and tracks failures', async () => {
   const db = makeDb();
   const stub = makeFetchStub();
@@ -289,6 +309,29 @@ test('sources DO keeps cached channels on refresh failure, updates on success, p
     db.checks.get('svc:iptv-nexus:nexuskanal').time = 0;
     pruned = await (await monitor.fetch(sourceRequest('/sources/check', 'POST'))).json();
     assert.equal(pruned.rows['svc:iptv-nexus:nexuskanal'].sources[0].failures, 0);
+  });
+});
+
+test('plays accepts encrypted HLS segments without clear TS sync bytes but still rejects HTML bodies', async () => {
+  const encrypted = new Uint8Array(5000);
+  for (let i = 0; i < encrypted.length; i++) encrypted[i] = (i * 37 + 11) & 255;
+  encrypted[0] = 0x11;
+  const html = new TextEncoder().encode('<!DOCTYPE html><html><body>blocked</body></html>');
+  const routes = new Map([
+    ['https://cdn.example.test/encrypted.m3u8', () => new Response('#EXTM3U\n#EXT-X-KEY:METHOD=AES-128,URI="https://key.example.test/key"\n#EXTINF:-1,Live\nhttps://seg.example.test/enc.ts\n')],
+    ['https://seg.example.test/enc.ts', () => new Response(encrypted)],
+    ['https://cdn.example.test/encrypted-html.m3u8', () => new Response('#EXTM3U\n#EXT-X-KEY:METHOD=AES-128,URI="https://key.example.test/key"\n#EXTINF:-1,Live\nhttps://seg.example.test/enc-html.ts\n')],
+    ['https://seg.example.test/enc-html.ts', () => new Response(html)],
+  ]);
+  const stub = { fetch: async url => routes.has(String(url)) ? routes.get(String(url))() : new Response('missing', { status: 404 }) };
+  await withFetch(stub, async () => {
+    const ok = {};
+    assert.equal(await plays('https://cdn.example.test/encrypted.m3u8', ok), true);
+    assert.equal(ok.reason, undefined);
+
+    const blocked = {};
+    assert.equal(await plays('https://cdn.example.test/encrypted-html.m3u8', blocked), false);
+    assert.equal(blocked.reason, 'unexpected-content');
   });
 });
 
