@@ -474,5 +474,31 @@
     "approved": false,
     "notes": "Discovery/HTML guide; dynamic my_list/.m3u8 endpoint is not a stable dedicated runtime feed. Kept as research lead.",
     "checkedDate": "2026-12-31"
+  },
+  {
+    "id": "bbc-news-distribution",
+    "name": "BBC News – BBC Studios Distribution",
+    "homepage": "https://www.bbcstudios.com/distribution",
+    "category": "broadcaster-distribution",
+    "approved": false,
+    "fetchApproved": false,
+    "notes": "English-language international 24-hour news channel; official residential distribution contacts cover Central Eastern Europe and MENAT. Current TV+ and Tivibu listings identify BBC News in Türkiye; edition/schedule alignment, independent delivery, programmatic feed, commercial terms and app rights unconfirmed. No playback tested.",
+    "checkedDate": "2026-12-31",
+    "evidenceUrl": "https://www.bbcstudios.com/distribution",
+    "alternateEvidenceUrl": "https://www.tivibu.com.tr/kanallar/bbc-news",
+    "platformEvidenceUrl": "https://tvplus.com.tr/destek/sss/tvplus-kanallari"
+  },
+  {
+    "id": "cosmoblue-bbc-menat",
+    "name": "CosmoBlue Media – BBC Studios MENAT",
+    "homepage": "https://cosmobluemedia.com/news/bbc-studios-and-cosmoblue-media-announce-strategic-partnership-to-launch-entertainment-initiatives-across-mena-and-turkiye-menat/",
+    "category": "distribution-partner",
+    "approved": false,
+    "fetchApproved": false,
+    "notes": "Official BBC Studios/CosmoBlue partnership explicitly covers Türkiye and MENA, including distribution of BBC First, BBC Earth and CBeebies; BBC Earth is listed by TV+ and Tivibu. Relevant genres: drama, documentaries and preschool. CosmoBlue also owns Da Vinci; not independent of Da Vinci or BBC's same content. Language/edition/EPG, technical feed, independent delivery and app rights unconfirmed. No media tested.",
+    "checkedDate": "2026-12-31",
+    "evidenceUrl": "https://www.bbcstudios.com/news/bbc-studios-and-cosmoblue-media-announce-strategic-partnership-to-launch-entertainment-initiatives-across-mena-and-tuerkiye-menat/",
+    "alternateEvidenceUrl": "https://www.tivibu.com.tr/kanallar/bbc-earth",
+    "platformEvidenceUrl": "https://tvplus.com.tr/destek/sss/tvplus-kanallari"
   }
 ]
