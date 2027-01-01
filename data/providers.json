@@ -500,5 +500,29 @@
     "evidenceUrl": "https://www.bbcstudios.com/news/bbc-studios-and-cosmoblue-media-announce-strategic-partnership-to-launch-entertainment-initiatives-across-mena-and-tuerkiye-menat/",
     "alternateEvidenceUrl": "https://www.tivibu.com.tr/kanallar/bbc-earth",
     "platformEvidenceUrl": "https://tvplus.com.tr/destek/sss/tvplus-kanallari"
+  },
+  {
+    "id": "saran-media-distribution",
+    "name": "Saran Media – S Sport / History",
+    "homepage": "https://saran.com.tr/en/content/",
+    "category": "distribution-partner",
+    "approved": false,
+    "fetchApproved": false,
+    "notes": "Türkiye sports and entertainment rights distributor serving digital platforms and broadcasters; S Sport and S Sport2 are Turkish-market linear channels, S Sport Plus is subscription OTT. Saran also represents A+E Networks for History Channel in Türkiye. Specific rights windows, language/edition, EPG, independent delivery, programmatic feed and app rights need partner confirmation. Not a verified backup for other Saran services; no playback tested.",
+    "checkedDate": "2027-01-01",
+    "evidenceUrl": "https://saran.com.tr/en/content/",
+    "alternateEvidenceUrl": "https://saran.com.tr/en/tv-ott/"
+  },
+  {
+    "id": "wbd-turkey-distribution",
+    "name": "Warner Bros. Discovery – Türkiye",
+    "homepage": "https://www.wbd.com/details-of-broadcaster/turkey",
+    "category": "broadcaster-distribution",
+    "approved": false,
+    "fetchApproved": false,
+    "notes": "Official Turkish broadcaster disclosures identify DMAX Türkiye and TLC Türkiye and their satellite, cable and internet television licenses; both are listed on multiple Turkish platforms including TV+, Tivibu and S Sport+. Official Eurosport support lists Turkish carriage of Eurosport 1/2. Turkish-market entertainment/documentary and sports; exact audio/EPG and independent OTT delivery, technical feed and app rights unconfirmed. Existing broadcaster licenses are not permission for this app. No playback tested.",
+    "checkedDate": "2027-01-01",
+    "evidenceUrl": "https://www.wbd.com/details-of-broadcaster/turkey",
+    "alternateEvidenceUrl": "https://help.eurosport.com/gb/Answer/Detail/000004690"
   }
 ]
