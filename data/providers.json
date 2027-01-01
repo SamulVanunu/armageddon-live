@@ -503,15 +503,16 @@
   },
   {
     "id": "saran-media-distribution",
-    "name": "Saran Media – S Sport / History",
+    "name": "Saran Media – S Sport",
     "homepage": "https://saran.com.tr/en/content/",
     "category": "distribution-partner",
     "approved": false,
     "fetchApproved": false,
-    "notes": "Türkiye sports and entertainment rights distributor serving digital platforms and broadcasters; S Sport and S Sport2 are Turkish-market linear channels, S Sport Plus is subscription OTT. Saran also represents A+E Networks for History Channel in Türkiye. Specific rights windows, language/edition, EPG, independent delivery, programmatic feed and app rights need partner confirmation. Not a verified backup for other Saran services; no playback tested.",
+    "notes": "Türkiye sports and entertainment rights distributor serving digital platforms and broadcasters; S Sport and S Sport2 are Turkish-market linear channels, S Sport Plus is subscription OTT. Saran's A+E History Channel representation is historical: the Turkish linear feed ended on 2025-12-31 as reported with its on-air farewell. No current History Türkiye feed is claimed. Specific rights windows, language/edition, EPG, independent delivery, programmatic feed and app rights need partner confirmation. No playback tested.",
     "checkedDate": "2027-01-01",
     "evidenceUrl": "https://saran.com.tr/en/content/",
-    "alternateEvidenceUrl": "https://saran.com.tr/en/tv-ott/"
+    "alternateEvidenceUrl": "https://saran.com.tr/en/tv-ott/",
+    "historyClosureEvidenceUrl": "https://www.cnbce.com/teknoloji/history-channel-turkiye-yayinlarini-sonlandirdi-h22299"
   },
   {
     "id": "wbd-turkey-distribution",
@@ -524,5 +525,17 @@
     "checkedDate": "2027-01-01",
     "evidenceUrl": "https://www.wbd.com/details-of-broadcaster/turkey",
     "alternateEvidenceUrl": "https://help.eurosport.com/gb/Answer/Detail/000004690"
+  },
+  {
+    "id": "tarih-tv-distribution",
+    "name": "Tarih TV (Türkiye)",
+    "homepage": "https://medya.turktelekom.com.tr/tarih-tv-ile-zamanda-yolculuk-30-agustos-ta-tivibu-da-basliyor/",
+    "category": "broadcaster-distribution",
+    "approved": false,
+    "fetchApproved": false,
+    "notes": "Distinct Turkish history/documentary linear channel; Türk Telekom documents the 2022 Tivibu launch and Tivibu has a current programme schedule; Digiturk lists Tarih TV separately. Not a same-channel backup for History Channel Türkiye. Current distribution contract, channel edition/EPG alignment, independent delivery, programmatic feed and app rights unconfirmed. No playback tested.",
+    "checkedDate": "2027-01-01",
+    "evidenceUrl": "https://www.tivibu.com.tr/kanallar/tarih-tv",
+    "alternateEvidenceUrl": "https://basvuru.digiturk.net.tr/kanallar"
   }
 ]
