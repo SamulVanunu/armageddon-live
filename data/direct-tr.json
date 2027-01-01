@@ -1935,5 +1935,17 @@
         "url": "https://amdlive-ch01-ctnd-com.akamaized.net/arirang_1ch/smil:arirang_1ch.smil/chunklist_b2256000_sleng.m3u8"
       }
     ]
+  },
+  {
+    "id": "asp:direct-gopsentv",
+    "name": "Göpsen TV",
+    "sources": [
+      {
+        "provider": "Yayıncı",
+        "url": "https://canli.gopsentv.com:3604/hybrid/play.m3u8"
+      }
+    ],
+    "sourceEvidence": "https://www.gopsentv.com/gopsentv-artik-iptv-lerde/1202/",
+    "verification": "Publisher explicitly invites IPTV platforms to add this URL; runtime playback not verified."
   }
 ]
