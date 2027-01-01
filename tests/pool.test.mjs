@@ -737,3 +737,41 @@ test('CGTN English backup stays in its existing canonical channel', async () => 
   assert.equal(stream.res.status, 200);
   assert.ok(channel.sources.every(s => stream.body.streams.some(x => x.url === s.url)));
 });
+
+test('additional public feeds are routed directly without mixing distinct news channels', async () => {
+  const expected = ['bloombergtvplus','bloombergoriginals','livenowfox','nbcnewsnow','arirangworld'];
+  const channels = expected.map(id => directData.find(c => c.id === 'asp:direct-' + id));
+  assert.ok(channels.every(Boolean));
+  assert.equal(new Set(channels.map(c => channelStem(c.name))).size, expected.length);
+  assert.notEqual(channelStem('LiveNOW from FOX'), channelStem('Fox News'));
+  assert.notEqual(channelStem('Bloomberg TV+'), channelStem('Bloomberg Europe'));
+  assert.notEqual(channelStem('NBC News NOW'), channelStem('NBC'));
+  assert.equal(channelStem('Bloomberg EU'), channelStem('Bloomberg Europe'));
+  assert.equal(channelStem('LiveNOW FOX'), channelStem('LiveNOW from FOX'));
+  for (const c of channels) {
+    const url = new URL(c.sources[0].url);
+    assert.equal(url.protocol, 'https:');
+    assert.equal(url.search, '');
+    assert.equal(url.username, '');
+    assert.equal(url.password, '');
+    const {body: meta, res: mr} = await call('/meta/tv/' + encodeURIComponent(c.id.replace('asp:', 'asp:pool:')) + '.json');
+    assert.equal(mr.status, 200);
+    assert.ok(meta.meta.genres.includes('Haber'));
+    const {body: stream, res: sr} = await call('/stream/tv/' + encodeURIComponent(c.id.replace('asp:', 'asp:pool:')) + '.json');
+    assert.equal(sr.status, 200);
+    assert.ok(stream.streams.some(s => s.url === url.href));
+  }
+});
+
+test('Teve2 keeps the alternate CDN source on the existing direct channel', async () => {
+  const channel = directData.find(c => c.id === 'asp:direct-teve2');
+  const backup = channel.sources.find(s => s.provider === 'Yayıncı • ERCdn');
+  assert.ok(backup);
+  assert.equal(new URL(backup.url).search, '');
+  const pool = buildPool({direct: [channel]});
+  assert.equal(pool.channels.length, 1);
+  assert.equal(pool.channels[0].lanes.direct.length, channel.sources.length);
+  const stream = await call('/stream/tv/' + encodeURIComponent('asp:pool:direct-teve2') + '.json');
+  assert.equal(stream.res.status, 200);
+  assert.ok(stream.body.streams.some(s => s.url === backup.url));
+});

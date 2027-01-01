@@ -44,6 +44,8 @@ const CHANNEL_ALIASES = new Map(Object.entries({
   cbsnews247: 'cbsnews',
   euronewsen: 'euronewsenglish',
   cgtnnews: 'cgtnenglish',
+  bloombergeu: 'bloombergeurope',
+  livenowfox: 'livenowfromfox',
 }));
 
 const QUALITY_TOKEN = '(?:2160|1440|1080|900|720|576|540|480|360|288|240)[pP]?|4K|UHD|FHD|HD\\+?|SD|RAW|H\\.?265|HEVC|ʜᴅ|\\d+\\s*FPS';
@@ -88,12 +90,12 @@ export function channelStem(name) {
 // Terms are normalized substrings; a leading "=" means an exact stem match.
 export const GENRES = [
   { id: 'spor', name: 'Spor', terms: ['spor', 'sport', 'nba', 'fbtv', 'tjktv'] },
-  { id: 'haber', name: 'Haber', terms: ['haber', 'news', 'cnn', '=ntv', 'bloomberg', 'dha', 'gzt', 'halktv', '=tv100', 'apara', 'cnbce', 'finans', 'tele1', 'ulusal', 'ulketv', 'trtworld', 'bbcworldnews', '=dwenglish', 'international', 'aljazeera', 'cgtn', 'france24', 'nhk', 'rtinternational', '24', '360', 'akit', 'tbmm', 'tvnet'] },
+  { id: 'haber', name: 'Haber', terms: ['haber', 'news', 'cnn', '=ntv', 'bloomberg', 'dha', 'gzt', 'halktv', '=tv100', 'apara', 'cnbce', 'finans', 'tele1', 'ulusal', 'ulketv', 'trtworld', 'bbcworldnews', '=dwenglish', '=livenowfromfox', '=arirangworld', 'international', 'aljazeera', 'cgtn', 'france24', 'nhk', 'rtinternational', '24', '360', 'akit', 'tbmm', 'tvnet'] },
   { id: 'cocuk', name: 'Çocuk', terms: ['cocuk', 'cartoon', 'disney', 'minika', 'baby', 'moonbug', 'spacetoon', 'davinci', 'zarok'] },
   { id: 'sinema', name: 'Sinema & Dizi', terms: ['sinema', 'cinema', 'movie', 'film', 'dizi', 'series', '=fx', 'cine1', 'boxoffice', 'showmax'] },
   { id: 'muzik', name: 'Müzik', terms: ['muzik', 'kralpop', 'power', 'number1', 'dreamtv', 'dreamturk', 'radyogunes'] },
   { id: 'belgesel', name: 'Belgesel', terms: ['belgesel', 'documentary', 'discovery', 'nationalgeographic', 'viasat', 'history', 'tarih', 'lovenature', 'dmax', 'earth'] },
-  { id: 'uluslararasi', name: 'Uluslararası', terms: ['trtworld', 'bbcworldnews', 'international', 'english', 'ingilizce', 'arabiya', 'arabi', 'avaz', 'kurdi', 'trtturk', 'cgtn', 'aljazeera', 'france24', 'nhk', 'rtinternational', 'bbc', 'zahra', 'almahriah', 'elsharq', 'persiana', 'luys', 'avrupa', 'showturk'] },
+  { id: 'uluslararasi', name: 'Uluslararası', terms: ['trtworld', 'bbcworldnews', 'international', 'english', 'ingilizce', 'arabiya', 'arabi', 'avaz', 'kurdi', 'trtturk', 'cgtn', 'aljazeera', 'france24', 'nhk', 'rtinternational', 'bbc', '=arirangworld', '=livenowfromfox', '=nbcnewsnow', 'zahra', 'almahriah', 'elsharq', 'persiana', 'luys', 'avrupa', 'showturk'] },
   { id: 'kultur', name: 'Kültür & Yaşam', terms: ['diyanet', 'gurme', 'fashion', 'tlc', 'sat7', 'eba', 'artworld'] },
   { id: 'genel', name: 'Genel', terms: [] },
 ];

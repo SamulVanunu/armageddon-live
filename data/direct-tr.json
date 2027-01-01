@@ -1654,6 +1654,10 @@
         "url": "https://demiroren.daioncdn.net/teve2/teve2_720p.m3u8?ce=3&app=6aab838a-437e-4a1b-bbd0-e30f79cdbbbd",
         "height": 720,
         "provider": "Yedek • 720p"
+      },
+      {
+        "provider": "Yayıncı • ERCdn",
+        "url": "https://ackaxsqacw.turknet.ercdn.net/ozfkfbbjba/teve2/teve2.m3u8"
       }
     ],
     "backup": "vavoo_TEVE%202|group:tr"
@@ -1879,6 +1883,56 @@
       {
         "provider": "Yayıncı",
         "url": "https://cdn-euronews.akamaized.net/live/eds/euronews-en/25080/euronews-en.m3u8"
+      }
+    ]
+  },
+  {
+    "id": "asp:direct-bloombergtvplus",
+    "name": "Bloomberg TV+",
+    "sources": [
+      {
+        "provider": "Yayıncı",
+        "url": "https://www.bloomberg.com/media-manifest/streams/phoenix-us.m3u8"
+      }
+    ]
+  },
+  {
+    "id": "asp:direct-bloombergoriginals",
+    "name": "Bloomberg Originals",
+    "sources": [
+      {
+        "provider": "Yayıncı",
+        "url": "https://www.bloomberg.com/media-manifest/streams/originals-global.m3u8"
+      }
+    ]
+  },
+  {
+    "id": "asp:direct-livenowfox",
+    "name": "LiveNOW from FOX",
+    "sources": [
+      {
+        "provider": "Yayıncı • FAST",
+        "url": "https://fox-foxnewsnow-vizio.amagi.tv/playlist.m3u8"
+      }
+    ]
+  },
+  {
+    "id": "asp:direct-nbcnewsnow",
+    "name": "NBC News NOW",
+    "sources": [
+      {
+        "provider": "Yayıncı • FAST",
+        "url": "https://xumo-drct-nbcnn-ir8ze.fast.nbcuni.com/live/master.m3u8"
+      }
+    ]
+  },
+  {
+    "id": "asp:direct-arirangworld",
+    "name": "Arirang World",
+    "sources": [
+      {
+        "provider": "Yayıncı",
+        "url": "https://amdlive-ch01-ctnd-com.akamaized.net/arirang_1ch/smil:arirang_1ch.smil/chunklist_b2256000_sleng.m3u8"
       }
     ]
   }
