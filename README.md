@@ -125,3 +125,7 @@ Stream URLs are never included in status endpoints. Health totals separate `unch
 ### Tests
 
 `node --test tests/*.test.mjs` covers pool merging, canonical keys and provider aliases, genre classification, filtering, scoring, provider rates, URL dedupe, circuit breaking, 10-minute tie rotation, unchecked-vs-cold health reporting, URL-free status output, real-data merges, single-manifest/static-build consistency, service lane merging, service parsers/fetchers (including M3U backup attributes, host exclusions, category normalization and catalog caps), SQLite Durable Object refresh/health/redirect/retry/pruning behavior, mocked TvVoo/publisher resolution and the Worker pool/legacy routes.
+
+### Curated public news feeds (2027-01-02)
+
+A static review of Beleş TiVi 4.1 (version code 55) identified public broadcaster HLS candidates. NHK World-Japan, CBS News 24/7, DW English and Euronews English are curated direct entries; CGTN English gains a second direct source. The five HLS manifests returned valid `#EXTM3U` responses at review time without login or signed query parameters. The app's complete Beleş Plus catalog is not ingested; its redistribution rights and protected content were not verified. These are direct publisher/CDN candidates, not a Beleş TiVi API integration. Normal health checks and alias-based deduplication apply; device playback and future availability remain unverified.

@@ -39,6 +39,11 @@ const CHANNEL_ALIASES = new Map(Object.entries({
   bein1: 'beinsports1',
   natgeo: 'nationalgeographic',
   natgeowild: 'nationalgeographicwild',
+  nhkenglish: 'nhkworldjapan',
+  nhkworld: 'nhkworldjapan',
+  cbsnews247: 'cbsnews',
+  euronewsen: 'euronewsenglish',
+  cgtnnews: 'cgtnenglish',
 }));
 
 const QUALITY_TOKEN = '(?:2160|1440|1080|900|720|576|540|480|360|288|240)[pP]?|4K|UHD|FHD|HD\\+?|SD|RAW|H\\.?265|HEVC|ʜᴅ|\\d+\\s*FPS';
@@ -83,7 +88,7 @@ export function channelStem(name) {
 // Terms are normalized substrings; a leading "=" means an exact stem match.
 export const GENRES = [
   { id: 'spor', name: 'Spor', terms: ['spor', 'sport', 'nba', 'fbtv', 'tjktv'] },
-  { id: 'haber', name: 'Haber', terms: ['haber', 'news', 'cnn', '=ntv', 'bloomberg', 'dha', 'gzt', 'halktv', '=tv100', 'apara', 'cnbce', 'finans', 'tele1', 'ulusal', 'ulketv', 'trtworld', 'bbcworldnews', 'international', 'aljazeera', 'cgtn', 'france24', 'nhk', 'rtinternational', '24', '360', 'akit', 'tbmm', 'tvnet'] },
+  { id: 'haber', name: 'Haber', terms: ['haber', 'news', 'cnn', '=ntv', 'bloomberg', 'dha', 'gzt', 'halktv', '=tv100', 'apara', 'cnbce', 'finans', 'tele1', 'ulusal', 'ulketv', 'trtworld', 'bbcworldnews', '=dwenglish', 'international', 'aljazeera', 'cgtn', 'france24', 'nhk', 'rtinternational', '24', '360', 'akit', 'tbmm', 'tvnet'] },
   { id: 'cocuk', name: 'Çocuk', terms: ['cocuk', 'cartoon', 'disney', 'minika', 'baby', 'moonbug', 'spacetoon', 'davinci', 'zarok'] },
   { id: 'sinema', name: 'Sinema & Dizi', terms: ['sinema', 'cinema', 'movie', 'film', 'dizi', 'series', '=fx', 'cine1', 'boxoffice', 'showmax'] },
   { id: 'muzik', name: 'Müzik', terms: ['muzik', 'kralpop', 'power', 'number1', 'dreamtv', 'dreamturk', 'radyogunes'] },

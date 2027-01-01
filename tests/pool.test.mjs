@@ -694,3 +694,46 @@ test('pool streams resolve TvVoo and publisher lanes with mocked fetch', async (
     globalThis.fetch = originalFetch;
   }
 });
+
+test('public news feeds use direct lanes, merge aliases and deduplicate service URLs', async () => {
+  const newChannels = directData.filter(c => ['asp:direct-nhkworldjapan', 'asp:direct-cbsnews', 'asp:direct-dwenglish', 'asp:direct-euronewsen'].includes(c.id));
+  assert.equal(newChannels.length, 4);
+  const aliases = { 'NHK World-Japan': 'NHK English', 'CBS News 24/7': 'CBS News', 'DW English': 'DW English', 'Euronews English': 'Euronews EN' };
+  const channels = newChannels.map(c => ({
+    name: aliases[c.name],
+    sources: [{ ...c.sources[0] }],
+  }));
+  const pool = buildPool({ direct: newChannels, services: [{ id: 'fixture', channels }] });
+  assert.equal(pool.channels.length, 4);
+  assert.ok(pool.channels.every(c => c.lanes.direct.length === 1 && c.lanes.service.length === 0 && c.genres.includes('haber')));
+  assert.equal(channelStem('NHK World'), channelStem('NHK World-Japan'));
+  assert.equal(channelStem('CBS News 24/7'), channelStem('CBS News'));
+  for (const channel of newChannels) {
+    const source = new URL(channel.sources[0].url);
+    assert.equal(source.protocol, 'https:');
+    assert.equal(source.search, '');
+    assert.equal(source.username, '');
+    assert.equal(source.password, '');
+    const id = channel.id.replace('asp:', 'asp:pool:');
+    const meta = await call('/meta/tv/' + encodeURIComponent(id) + '.json');
+    assert.equal(meta.res.status, 200);
+    assert.equal(meta.body.meta.name, channel.name);
+    const stream = await call('/stream/tv/' + encodeURIComponent(id) + '.json');
+    assert.equal(stream.res.status, 200);
+    assert.ok(stream.body.streams.some(s => s.url === source.href));
+  }
+});
+
+test('CGTN English backup stays in its existing canonical channel', async () => {
+  const channel = directData.find(c => c.id === 'asp:direct-cgtnen');
+  assert.equal(channel.sources.length, 2);
+  const pool = buildPool({ direct: [channel], services: [{
+    id: 'fixture', channels: [{ name: 'CGTN NEWS', sources: [channel.sources[1]] }],
+  }] });
+  assert.equal(pool.channels.length, 1);
+  assert.equal(pool.channels[0].lanes.direct.length, 2);
+  assert.equal(pool.channels[0].lanes.service.length, 0);
+  const stream = await call('/stream/tv/' + encodeURIComponent('asp:pool:direct-cgtnen') + '.json');
+  assert.equal(stream.res.status, 200);
+  assert.ok(channel.sources.every(s => stream.body.streams.some(x => x.url === s.url)));
+});

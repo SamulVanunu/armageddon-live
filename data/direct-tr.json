@@ -1824,6 +1824,10 @@
         "provider": "Yayıncı • 1080p",
         "url": "https://english-livebkali.cgtn.com/live/encgtn.m3u8",
         "height": 1080
+      },
+      {
+        "provider": "Yayıncı • Yedek",
+        "url": "https://english-livetx.cgtn.com/hls/yypdyyctzb_hd.m3u8"
       }
     ]
   },
@@ -1835,6 +1839,46 @@
         "provider": "Yayıncı • 1080p",
         "url": "https://live-hls-web-aje-gcp.thehlive.com/AJE/index.m3u8",
         "height": 1080
+      }
+    ]
+  },
+  {
+    "id": "asp:direct-nhkworldjapan",
+    "name": "NHK World-Japan",
+    "sources": [
+      {
+        "provider": "Yayıncı",
+        "url": "https://media-tyo.hls.nhkworld.jp/hls/w/live/master.m3u8"
+      }
+    ]
+  },
+  {
+    "id": "asp:direct-cbsnews",
+    "name": "CBS News 24/7",
+    "sources": [
+      {
+        "provider": "Yayıncı",
+        "url": "https://cbsn-us.cbsnstream.cbsnews.com/out/v1/55a8648e8f134e82a470f83d562deeca/master.m3u8"
+      }
+    ]
+  },
+  {
+    "id": "asp:direct-dwenglish",
+    "name": "DW English",
+    "sources": [
+      {
+        "provider": "Yayıncı",
+        "url": "https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/master.m3u8"
+      }
+    ]
+  },
+  {
+    "id": "asp:direct-euronewsen",
+    "name": "Euronews English",
+    "sources": [
+      {
+        "provider": "Yayıncı",
+        "url": "https://cdn-euronews.akamaized.net/live/eds/euronews-en/25080/euronews-en.m3u8"
       }
     ]
   }
