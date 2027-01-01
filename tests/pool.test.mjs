@@ -775,3 +775,31 @@ test('Teve2 keeps the alternate CDN source on the existing direct channel', asyn
   assert.equal(stream.res.status, 200);
   assert.ok(stream.body.streams.some(s => s.url === backup.url));
 });
+
+test('Gopsen TV routes only its explicitly published IPTV endpoint', async () => {
+  const channel = directData.find(c => c.id === 'asp:direct-gopsentv');
+  assert.ok(channel);
+  assert.equal(channel.sources.length, 1);
+  const url = new URL(channel.sources[0].url);
+  assert.equal(url.href, 'https://canli.gopsentv.com:3604/hybrid/play.m3u8');
+  assert.equal(url.username, '');
+  assert.equal(url.password, '');
+  assert.equal(url.search, '');
+  assert.equal(channel.sourceEvidence, 'https://www.gopsentv.com/gopsentv-artik-iptv-lerde/1202/');
+  const pool = buildPool({direct: [channel]});
+  assert.equal(pool.channels.length, 1);
+  assert.equal(pool.channels[0].lanes.direct.length, 1);
+  const originalFetch = globalThis.fetch;
+  try {
+    globalThis.fetch = async () => { throw new Error('Unexpected external request in route test'); };
+    const meta = await call('/meta/tv/' + encodeURIComponent('asp:pool:direct-gopsentv') + '.json', fakeEnv({rows: {}}));
+    assert.equal(meta.res.status, 200);
+    assert.equal(meta.body.meta.name, 'Göpsen TV');
+    const stream = await call('/stream/tv/' + encodeURIComponent('asp:pool:direct-gopsentv') + '.json', fakeEnv({rows: {}}));
+    assert.equal(stream.res.status, 200);
+    assert.equal(stream.body.streams.length, 1);
+    assert.equal(stream.body.streams[0].url, url.href);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
