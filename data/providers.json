@@ -537,5 +537,40 @@
     "checkedDate": "2027-01-01",
     "evidenceUrl": "https://www.tivibu.com.tr/kanallar/tarih-tv",
     "alternateEvidenceUrl": "https://basvuru.digiturk.net.tr/kanallar"
+  },
+  {
+    "id": "sky-news-distribution",
+    "name": "Sky News Distribution",
+    "homepage": "https://skynewsdistribution.sky/en-gb",
+    "category": "broadcaster-distribution",
+    "approved": false,
+    "fetchApproved": false,
+    "notes": "Sky News offers an official international distribution route for cable, satellite and IPTV platforms. Candidate for the missing Sky News listing from the Beleş TiVi review; earlier HLS candidate returned 503. Exact UK/international feed edition, EPG, supported third-party delivery endpoint, commercial terms and app distribution rights are unconfirmed. No media or device playback tested.",
+    "checkedDate": "2027-01-02",
+    "evidenceUrl": "https://skynewsdistribution.sky/en-gb",
+    "alternateEvidenceUrl": "https://news.sky.com/info/contact-us"
+  },
+  {
+    "id": "abc-news-live-distribution",
+    "name": "ABC News Live – Disney/ABC News",
+    "homepage": "https://www.detpress.com/abcnews/pressrelease/abc-news-live-premieres-new-multiplatform-streaming-programming-on-disney-hulu-and-abc-news-live/",
+    "category": "broadcaster-distribution",
+    "approved": false,
+    "fetchApproved": false,
+    "notes": "ABC News identifies its 24/7 streaming news channel on Samsung TV Plus, Pluto TV, Roku Channel, Tubi, Xumo and its own platforms. Some platform labels already exist in ARMAGEDDON LIVE; channel availability in Türkiye, same-edition lineup, independent delivery, supported third-party feed and app rights are unconfirmed. Previous candidate returned 403; not activated. No playback tested.",
+    "checkedDate": "2027-01-02",
+    "evidenceUrl": "https://www.detpress.com/abcnews/pressrelease/abc-news-live-premieres-new-multiplatform-streaming-programming-on-disney-hulu-and-abc-news-live/"
+  },
+  {
+    "id": "red-bull-tv-distribution",
+    "name": "Red Bull TV – Red Bull Media House",
+    "homepage": "https://www.redbullmediahouse.com/en/partnerships/media-partnerships/",
+    "category": "distribution-partner",
+    "approved": false,
+    "fetchApproved": false,
+    "notes": "Red Bull Media House describes media partnerships and FAST distribution including Samsung TV Plus, Pluto TV, Roku and Rakuten TV. Rakuten announced Red Bull TV in 2024. Distinguish the linear channel from event-specific live streams and other FAST brands. Earlier Beleş TiVi HLS variants unavailable; current region, same edition, EPG, authorized technical feed and app rights unconfirmed. No playback tested.",
+    "checkedDate": "2027-01-02",
+    "evidenceUrl": "https://www.redbullmediahouse.com/en/partnerships/media-partnerships/",
+    "alternateEvidenceUrl": "https://global.rakuten.com/corp/news/press/2024/0415_01.html"
   }
 ]
