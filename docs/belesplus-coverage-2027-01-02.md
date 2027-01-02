@@ -18,13 +18,13 @@ Scope: 61 distinct readable labels from nine screenshots, not the full reported 
 | Luys TV | Direct: Luys TV | Catalog match only; device playback not verified. |
 | Türkmeneli TV | Not matched | [Publisher/platform documentation](https://www.turkmenelitv.com/sayfalar/canli-tv) — Official viewing page and KabloTV presence; third-party feed not documented. |
 | Uygur News TV | Not matched | Exact publisher identity and independent authorized source remain unverified. |
-| Anadolu Dernek TV | Not matched | [Publisher/platform documentation](https://www.anadoludernekmedya.com.tr/) — D Anadolu broadcaster site; edition and name change require corroboration. |
+| Anadolu Dernek TV | Not matched | [D Anadolu broadcaster](https://www.anadoludernekmedya.com.tr/) identifies its registered service as D Anadolu; [Türksat list](https://www.turksat.com.tr/en/satellite/turksat-frequency-list?page=3) corroborates that current satellite name. The screenshot's older label and exact feed still require corroboration. Satellite carriage is not an Internet feed. |
 | Göpsen TV | New direct config | [Publisher/platform documentation](https://www.gopsentv.com/gopsentv-artik-iptv-lerde/1202/) — Publisher explicitly invites IPTV platforms to include its HLS URL; added to direct data; DNS/real playback not verified. |
 | Sönmez TV | Not matched | [Publisher/platform documentation](https://sonmeztv.com/canli-izle) — Official viewing page; no confirmed app distribution feed. |
 | Şaban TV | Not matched | Named film/series/thematic label; verify rights-holder channel identity, not an inferred 24/7 feed. |
 | Cine 1 | Direct: Cine 1; also Antensiz | Catalog match only; device playback not verified. |
 | Cine5 TV | Not matched | [Publisher/platform documentation](https://www.cine5.com/tr/about) — Current brand describes a membership-based future service; does not verify the pictured linear feed. |
-| Mr. Bean | Not matched | Named film/series/thematic label; verify rights-holder channel identity, not an inferred 24/7 feed. |
+| Mr. Bean | Not matched | [Banijay Rights](https://www.banijay.com/blog/2024/06/21/mr-bean-expands-into-fast/) launched a dedicated animated FAST channel; its [2025 announcement](https://www.banijay.com/blog/2025/08/26/banijay-rights-fast-sends-bean-to-samsung-tv-plus-in-the-us-and-canada/) also confirms separate animation and live-action FAST editions. Screenshot edition, Türkiye availability and app feed remain unconfirmed. |
 | Dizi TV | Antensiz snapshot: DİZİTV | Named film/series/thematic label; verify rights-holder channel identity, not an inferred 24/7 feed. |
 | SDM Sinema Keyfi | Not matched | Named film/series/thematic label; verify rights-holder channel identity, not an inferred 24/7 feed. |
 | Muhteşem Yüzyıl | Not matched | Named film/series/thematic label; verify rights-holder channel identity, not an inferred 24/7 feed. |
@@ -34,9 +34,9 @@ Scope: 61 distinct readable labels from nine screenshots, not the full reported 
 | 1TVTR | Not matched | [Publisher/platform documentation](https://www.1tvtr.com/canli) — Official viewing page; programmatic feed and app rights unconfirmed. |
 | Hür TV | Not matched | Exact publisher identity and independent authorized source remain unverified. |
 | Kanal Ada | Not matched | [Publisher/platform documentation](https://pio.mfa.gov.ct.tr/tv-kanallari/) — KKTC official listing for Ada TV; confirm logo/channel identity and feed. |
-| Kanal Özgün | Not matched | Exact publisher identity and independent authorized source remain unverified. |
+| Kanal Özgün | Not matched | [Özgün Medya's own report](https://ozgunmedyaajansi.com.tr/aydin-ozgun-medya-ve-stk-alanindaki-calismalarina-hiz-verdi/) identifies Kanal Özgün TV with Aydın Özgün. Confirm exact screenshot branding; no documented continuous IPTV feed yet. |
 | Yeniçağ TV | Not matched | [Publisher/platform documentation](https://www.yenicaggazetesi.com/yenicag-tv-gunden-gune-buyuyor-865655h.htm) — Official source describes YouTube programming; continuous linear feed unverified. |
-| Cem TV | Not matched | [Publisher/platform documentation](https://cemtv.net/) — Publisher site identified in broadcaster announcements; no documented third-party feed. |
+| Cem TV | Not matched | [October 5, 2026 management announcement reported by Oksijen](https://gazeteoksijen.com/turkiye/cem-tv-yayin-hayatini-sonlandirma-karari-aldi-291701) announced a decision to cease broadcasts. Actual last broadcast and any subsequent resumption are unverified; do not treat the existing site as proof of current availability. |
 | Yaban TV | Not matched | [Publisher/platform documentation](https://www.yabantv.com/broadcast) — Official viewing page; separate distribution arrangements described in publisher FAQ. |
 | TRT Belgesel | Direct: TRT Belgesel; also Antensiz | Catalog match only; device playback not verified. |
 | TGRT Belgesel | Antensiz snapshot: TGRTBELGESEL | Catalog match only; device playback not verified. |
