@@ -13,8 +13,8 @@ Scope: 61 distinct readable labels from nine screenshots, not the full reported 
 | Sercem TV | Direct: Sercem TV | Catalog match only; device playback not verified. |
 | Su TV | Not matched | [Publisher/platform documentation](https://sutvhaber.com/) — Official site publishes video/live content; continuous IPTV feed and app distribution not established. |
 | Balkan Türk | Not matched | [Publisher/platform documentation](https://balkanturktv.com/) — Publisher site identified in launch report; current same-channel availability unconfirmed. |
-| Tek Rumeli TV | Not matched | [Publisher/platform documentation](https://www.bttdd.org.tr/canli-yayin/tek-rumeli-tv.html) — Association lists official watching page; not the separately branded Rumeli Türk TV. |
-| Karadeniz TV | Not matched | Exact publisher identity and independent authorized source remain unverified. |
+| Tek Rumeli TV | Not matched | [Association viewing page](https://www.bttdd.org.tr/canli-yayin/tek-rumeli-tv.html); [RTÜK Tek Rumeli decision](https://rtuk.gov.tr/UstKurulKarar/Detay/20096) distinguishes this broadcaster from [Metropol's RumeliTV](https://rtuk.gov.tr/UstKurulKarar/Detay/19607). Do not merge; current Internet feed is unconfirmed. |
+| Karadeniz TV | Not matched | [July 2026 comeback announcement](https://www.rizetakip.com/Haber/karadeniz-tv-16-yil-sonra-geri-donuyor-51471) identifies Zihni Cinan's Karadeniz TV. Exact screenshot edition and ongoing service are unconfirmed; do not substitute MaviKaradeniz or KRT. |
 | Luys TV | Direct: Luys TV | Catalog match only; device playback not verified. |
 | Türkmeneli TV | Not matched | [Publisher/platform documentation](https://www.turkmenelitv.com/sayfalar/canli-tv) — Official viewing page and KabloTV presence; third-party feed not documented. |
 | Uygur News TV | Not matched | Exact publisher identity and independent authorized source remain unverified. |
@@ -33,7 +33,7 @@ Scope: 61 distinct readable labels from nine screenshots, not the full reported 
 | Fashion One TV | Not matched | [Publisher/platform documentation](https://fashiononemag.com/channel) — Official channel information; local edition and technical feed not confirmed. |
 | 1TVTR | Not matched | [Publisher/platform documentation](https://www.1tvtr.com/canli) — Official viewing page; programmatic feed and app rights unconfirmed. |
 | Hür TV | Not matched | Exact publisher identity and independent authorized source remain unverified. |
-| Kanal Ada | Not matched | [Publisher/platform documentation](https://pio.mfa.gov.ct.tr/tv-kanallari/) — KKTC official listing for Ada TV; confirm logo/channel identity and feed. |
+| Kanal Ada | Not matched | [Kanal Ada TV](https://kanalada.com/hakkimizda) identifies itself as an independent web channel, separate from [KKTC's ADA TV](https://pio.mfa.gov.ct.tr/tv-kanallari/). Prioritize exact-name lead; screenshot logo and playable feed remain unverified. |
 | Kanal Özgün | Not matched | [Özgün Medya's own report](https://ozgunmedyaajansi.com.tr/aydin-ozgun-medya-ve-stk-alanindaki-calismalarina-hiz-verdi/) identifies Kanal Özgün TV with Aydın Özgün. Confirm exact screenshot branding; no documented continuous IPTV feed yet. |
 | Yeniçağ TV | Not matched | [Publisher/platform documentation](https://www.yenicaggazetesi.com/yenicag-tv-gunden-gune-buyuyor-865655h.htm) — Official source describes YouTube programming; continuous linear feed unverified. |
 | Cem TV | Not matched | [October 5, 2026 management announcement reported by Oksijen](https://gazeteoksijen.com/turkiye/cem-tv-yayin-hayatini-sonlandirma-karari-aldi-291701) announced a decision to cease broadcasts. Actual last broadcast and any subsequent resumption are unverified; do not treat the existing site as proof of current availability. |
@@ -43,7 +43,7 @@ Scope: 61 distinct readable labels from nine screenshots, not the full reported 
 | Hayvanlar Alemi | Not matched | Exact publisher identity and independent authorized source remain unverified. |
 | Yaban Hayatı | Not matched | Exact publisher identity and independent authorized source remain unverified. |
 | Tarım TV | Not matched | [Publisher/platform documentation](https://www.turktarim.gov.tr/Haber/1322/tarim-orman-ekrani-yepyeni-yuzuyle-yayinda) — Ministry's Tarım Orman Ekranı and similarly named commercial channel must be distinguished. Program sharing protocol is not blanket feed authorization. |
-| AgroTV | Not matched | [Publisher/platform documentation](https://www.agrotv.com.tr/canli-yayin) — Official viewing page; no documented third-party feed. |
+| AgroTV | Not matched | [Publisher masthead](https://www.agrotv.com.tr/kunye/) identifies Agro Televizyon ve Radyo Yayıncılık A.Ş.; [live viewing](https://www.agrotv.com.tr/canli-yayin) and [platform information](https://www.agrotv.com.tr/agro-tv-frekans-ve-platform-bilgileri) are available. Distinct from Tarım TV and Çiftçi TV; third-party feed unverified. |
 | Çiftçi TV | Direct: Ciftci TV; also Antensiz | Catalog match only; device playback not verified. |
 | TRT 2 | Direct: TRT 2; also Antensiz | Catalog match only; device playback not verified. |
 | GZT | Direct: GZT TV | Catalog match only; device playback not verified. |
@@ -64,7 +64,7 @@ Scope: 61 distinct readable labels from nine screenshots, not the full reported 
 | Kanal 7 | Direct: Kanal 7; also Antensiz | Catalog match only; device playback not verified. |
 | TRT Genç | Direct: TRT Genç | Catalog match only; device playback not verified. |
 | Beyaz TV | Direct: Beyaz TV; also Antensiz | Catalog match only; device playback not verified. |
-| TV8.5 | Not matched | [Publisher/platform documentation](https://tvplus.com.tr/canli-tv/tv85-hd--188) — Platform channel listing; distinct from TV8, third-party feed not documented. |
+| TV8.5 | Not matched | [Broadcaster platform list](https://img.tv8bucuk.com/frekans-bilgileri) and [TV+ listing](https://tvplus.com.tr/canli-tv/tv85-hd--188) corroborate a distinct TV8.5 service. Neither establishes a third-party Internet feed. |
 | Teleon | Not matched | Exact publisher identity and independent authorized source remain unverified. |
 | TRT Avaz | Direct: TRT Avaz | Catalog match only; device playback not verified. |
 | TRT Kürdi | Direct: TRT Kurdî | Catalog match only; device playback not verified. |
